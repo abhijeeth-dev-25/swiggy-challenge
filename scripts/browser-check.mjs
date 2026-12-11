@@ -1,0 +1,64 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import {duration,offsets,scenes} from '../src/timeline/scenes.mjs';
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+const page=await browser.newPage({viewport:{width:1280,height:960}});
+const errors=[],external=[];
+page.on('pageerror',error=>errors.push(String(error)));
+page.on('request',req=>{if(/^https?:/.test(req.url()))external.push(req.url());});
+try{
+ const file=pathToFileURL(process.cwd()+'/dist/index.html').href;
+ await page.goto(file);
+ await page.getByText('FOMO DEALS',{exact:true}).waitFor();
+ assert.equal(await page.getByRole('navigation',{name:'Swiggy services'}).getByRole('button').count(),4);
+ assert.equal(await page.getByRole('navigation',{name:'Food tabs'}).getByRole('button').count(),5);
+ await page.getByRole('button',{name:'VEG'}).click();
+ assert.equal(await page.locator('.ah-restaurant').count(),1);
+ await page.getByRole('button',{name:'VEG'}).click();
+ await page.getByRole('navigation',{name:'Swiggy services'}).getByRole('button',{name:/Dineout/}).click();
+ await page.getByText("What's your mood today?").waitFor();
+ assert.equal(await page.getByRole('navigation',{name:'Dineout tabs'}).getByRole('button').count(),6);
+ await page.getByRole('navigation',{name:'Swiggy services'}).getByRole('button',{name:/Food/}).click();
+
+ await page.locator('.venue-card').first().click(); assert.equal(await page.locator('[data-scene]').getAttribute('data-scene'),'food-menu');
+ await page.getByRole('button',{name:'ADD +'}).click();
+ await page.getByRole('button',{name:/View cart/}).click();
+ await page.getByRole('button',{name:/Continue to checkout/}).click();
+ await page.getByText('No order was placed').waitFor();
+ await page.getByRole('button',{name:'Explore Dineout'}).click();
+ await page.locator('.venue-card').first().click();
+ await page.getByRole('button',{name:'Book a table'}).click();
+ await page.getByRole('button',{name:'Confirm reservation'}).click();
+ await page.getByText('No table was reserved.').waitFor();
+ await page.getByRole('button',{name:/After dinner/}).click();
+ await page.getByText('Payment is disabled in this demo.').waitFor();
+ for(let i=0;i<scenes.length;i++){
+   await page.evaluate(t=>window.demo.seek(t),offsets[i]+10);
+   await page.locator('[data-scene="'+scenes[i].id+'"]').waitFor();
+ }
+ await page.getByRole('button',{name:'Restart'}).click();
+ await page.getByRole('button',{name:'Play demo'}).click();
+ await page.waitForTimeout(300);
+ assert.ok(Number(await page.getByRole('slider').inputValue())>100);
+ await page.getByRole('button',{name:'Pause demo'}).click();
+ const paused=await page.getByRole('slider').inputValue();await page.waitForTimeout(130);assert.equal(await page.getByRole('slider').inputValue(),paused);
+ await page.getByRole('button',{name:'Restart'}).click();
+ await mkdir('out',{recursive:true});
+ await page.screenshot({path:'out/desktop.png',animations:'disabled'});
+ await page.locator('.phone-glass').screenshot({path:'out/food-reference-check.png',animations:'disabled'});
+ await page.getByRole('navigation',{name:'Swiggy services'}).getByRole('button',{name:/Dineout/}).click();
+ await page.locator('.phone-glass').screenshot({path:'out/dine-reference-check.png',animations:'disabled'});
+ await page.getByRole('button',{name:'Restart'}).click();
+ await page.setViewportSize({width:390,height:844});
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.screenshot({path:'out/mobile.png',animations:'disabled',fullPage:true});
+ await page.setViewportSize({width:720,height:1280});
+ await page.goto(file+'?record=1');
+ await page.evaluate(t=>window.demo.seek(t),offsets[6]+1000);
+ await page.locator('[data-scene="dine-details"]').waitFor();
+ await page.screenshot({path:'out/portrait.png',animations:'disabled'});
+ assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ console.log('PASS: both click-throughs, 10 seek targets, playback/pause, mobile width, offline, no console exceptions.',duration);
+}finally{await browser.close();}
