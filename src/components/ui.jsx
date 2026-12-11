@@ -1,0 +1,14 @@
+import React from 'react';
+import {ArrowLeft, ArrowRight, Bike, CalendarDays, ChevronDown, ChevronRight, Clock3, Compass, Heart, House, MapPin, Search, Star, UserRound, Utensils, WalletCards} from 'lucide-react';
+
+export function Img({url,alt='',className='',focal='center'}){return <div className={'img '+className} role={alt?'img':undefined} aria-label={alt||undefined} style={url?{backgroundImage:'url('+url+')',backgroundPosition:focal}:undefined}/>;}
+export function Nav({dine,jump}){const items=[['Home',House,'food-home'],['Food',Bike,'food-home'],['Dineout',Utensils,'dine-home'],['Account',UserRound,null]];return <div className="app-nav">{items.map(([label,I,id])=><button type="button" key={label} disabled={!id} aria-current={label===(dine?'Dineout':'Food')?'page':undefined} onClick={()=>jump(id)}><I size={19}/><span>{label}</span></button>)}</div>;}
+export function Header({title,sub,back,jump,actions=true}){return <div className="app-header">{back&&<button aria-label="Back" onClick={()=>jump(back)} className="icon-btn"><ArrowLeft size={21}/></button>}<div className="app-header-title">{!back&&<MapPin size={22} className="orange"/>}<div><strong>{title}{!back&&<ChevronDown size={14}/>}</strong>{sub&&<small>{sub}</small>}</div></div>{actions&&<span className="app-avatar"><UserRound size={17}/></span>}</div>;}
+export function SearchBox({children}){return <div className="app-search"><Search size={19}/><span>{children}</span></div>;}
+export function Rating({children}){return <span className="app-rating"><Star size={12} fill="currentColor"/>{children}</span>;}
+export function Chips({items}){return <div className="chips">{items.map((s,i)=><span key={s} className={i===0?'selected':''}>{s}</span>)}</div>;}
+export function Primary({children,onClick,ariaLabel}){return <button type="button" aria-label={ariaLabel} className="phone-primary" onClick={onClick}>{children}<ArrowRight size={18}/></button>;}
+export function Section({children,title,sub}){return <div className="phone-section">{title&&<h3>{title}</h3>}{sub&&<p>{sub}</p>}{children}</div>;}
+export function ItemRow({I=ChevronRight,title,sub,aside}){return <div className="item-row"><span className="row-icon"><I size={19}/></span><div><strong>{title}</strong>{sub&&<small>{sub}</small>}</div>{aside&&<span className="row-aside">{aside}</span>}</div>;}
+export function VenueCard({name,sub,detail,rating,img,offer,onClick}){return <button type="button" className="venue-card" onClick={onClick}><Img url={img} className="venue-image"/><div className="venue-body"><div className="venue-name"><strong>{name}</strong><Rating>{rating}</Rating></div><p>{sub}</p>{detail&&<p>{detail}</p>}{offer&&<span className="offer-pill">{offer}</span>}</div></button>;}
+export {ArrowLeft, ArrowRight, Bike, CalendarDays, ChevronDown, ChevronRight, Clock3, Compass, Heart, House, MapPin, Search, Star, UserRound, Utensils, WalletCards};
