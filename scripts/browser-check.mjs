@@ -11,7 +11,17 @@ page.on('request',req=>{if(/^https?:/.test(req.url()))external.push(req.url());}
 try{
  const file=pathToFileURL(process.cwd()+'/dist/index.html').href;
  await page.goto(file);
- await page.getByRole('button',{name:'Open restaurant'}).count();
+ await page.getByText('FOMO DEALS',{exact:true}).waitFor();
+ assert.equal(await page.getByRole('navigation',{name:'Swiggy services'}).getByRole('button').count(),4);
+ assert.equal(await page.getByRole('navigation',{name:'Food tabs'}).getByRole('button').count(),5);
+ await page.getByRole('button',{name:'VEG'}).click();
+ assert.equal(await page.locator('.ah-restaurant').count(),1);
+ await page.getByRole('button',{name:'VEG'}).click();
+ await page.getByRole('navigation',{name:'Swiggy services'}).getByRole('button',{name:/Dineout/}).click();
+ await page.getByText("What's your mood today?").waitFor();
+ assert.equal(await page.getByRole('navigation',{name:'Dineout tabs'}).getByRole('button').count(),6);
+ await page.getByRole('navigation',{name:'Swiggy services'}).getByRole('button',{name:/Food/}).click();
+
  await page.locator('.venue-card').first().click(); assert.equal(await page.locator('[data-scene]').getAttribute('data-scene'),'food-menu');
  await page.getByRole('button',{name:'ADD +'}).click();
  await page.getByRole('button',{name:/View cart/}).click();
@@ -37,6 +47,10 @@ try{
  await page.getByRole('button',{name:'Restart'}).click();
  await mkdir('out',{recursive:true});
  await page.screenshot({path:'out/desktop.png',animations:'disabled'});
+ await page.locator('.phone-glass').screenshot({path:'out/food-reference-check.png',animations:'disabled'});
+ await page.getByRole('navigation',{name:'Swiggy services'}).getByRole('button',{name:/Dineout/}).click();
+ await page.locator('.phone-glass').screenshot({path:'out/dine-reference-check.png',animations:'disabled'});
+ await page.getByRole('button',{name:'Restart'}).click();
  await page.setViewportSize({width:390,height:844});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.screenshot({path:'out/mobile.png',animations:'disabled',fullPage:true});

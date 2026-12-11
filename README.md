@@ -28,7 +28,7 @@ CHROMIUM_PATH=/path/to/chrome npm run record
 
 | Path | What lives there |
 | --- | --- |
-| `src/components/device/` | Phone frame, iOS-inspired status area, action indicator |
+| `src/components/device/` | Phone frame, Android-inspired status area, action indicator |
 | `src/components/ui.jsx` | Shared cards, navigation, headings, and buttons |
 | `src/scenes/food/` | Food discovery, menu, cart, and checkout preview |
 | `src/scenes/dineout/` | Dineout discovery, venue details, booking, and bill preview |

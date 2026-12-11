@@ -23,3 +23,7 @@ All photographs are illustrative local assets from [Unsplash](https://unsplash.c
 | cafe.jpg | photo-1552566626-52f8b828add9 |
 
 The private prototype is a study for the challenge. Original Swiggy names are used to identify the referenced experience, not to represent sponsorship or operate a live service.
+
+## Android reference revision (December 11)
+
+The user supplied current Food and Dineout home captures. The revised top-level screens follow their section order, relative geometry, dark theme, four-service rail, fixed service-specific bottom bar, Android system inset, and horizontal promo/card rows. Photos are illustrative by request. The screenshot's full street address and device-specific notification indicators were not copied. Only the two home screens were supplied; deeper screens still use reference-based simulations, not verified native layouts. Non-demo services and payment remain inactive. Coffee image: Unsplash photo-1461023058943-07fcbe16d735.

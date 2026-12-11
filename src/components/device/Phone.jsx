@@ -1,5 +1,5 @@
 import React,{useLayoutEffect,useRef,useState} from 'react';
-import {BatteryFull,Signal,Wifi} from 'lucide-react';
+import {BatteryFull,ChevronLeft,Menu,Signal,Square,Wifi} from 'lucide-react';
 import Food from '../../scenes/food/Food.jsx';
 import Dineout from '../../scenes/dineout/Dineout.jsx';
 
@@ -25,13 +25,14 @@ export default function Phone({scene,jump,local,playing}){
     }
   },[local,playing,scene]);
   const FoodFlow=scene.flow==='Food'?Food:Dineout;
+  const homepage=scene.id==='food-home'||scene.id==='dine-home';
   const pulse=playing&&scene.gesture&&local>=scene.duration-1180&&local<=scene.duration-340;
-  return <div className="phone-shell" aria-label="Simulated iPhone">
+  return <div className="phone-shell android-shell" aria-label="Simulated Android phone">
     <i className="edge edge-a"/><i className="edge edge-b"/><i className="edge edge-c"/>
     <div className="phone-glass" ref={glass}>
-      <div className="status" aria-hidden="true"><b>9:41</b><span className="island"/><span className="status-icons"><Signal size={15}/><Wifi size={14}/><BatteryFull size={20}/></span></div>
+      <div className={'status android-status '+(homepage?(scene.flow==='Dineout'?'black':'purple'):'')} aria-hidden="true"><b>2:28 <span>◉</span></b><span className="status-icons"><Signal size={11}/><Wifi size={12}/><BatteryFull size={15}/></span></div>
       <div ref={panel} className="app-panel" data-scene={scene.id} key={scene.id}><FoodFlow id={scene.id} jump={jump}/></div>
-      <div className="safe-area" aria-hidden="true"><i/></div>
+      <div className={'safe-area android-system '+(scene.id==='dine-home'?'black':'')} aria-hidden="true"><Menu size={12}/><Square size={10}/><ChevronLeft size={13}/></div>
       {pulse&&<div key={scene.id+'tap'} className="tap-pulse" aria-hidden="true" style={{left:(target?.[0]??scene.gesture.x)+'%',top:(target?.[1]??scene.gesture.y)+'%'}}/>}
     </div>
   </div>;

@@ -1,17 +1,10 @@
 import React from 'react';
+import AndroidHome from '../home/AndroidHome.jsx';
 import {BadgeCheck, CalendarDays, Clock3, Heart, MapPin, TicketPercent, UserRound, WalletCards} from 'lucide-react';
 import {artBank as a,venue as v,money} from '../../fixtures/staged.js';
 import {Chips,Header,Img,ItemRow,Nav,Primary,Rating,SearchBox,Section,VenueCard} from '../../components/ui.jsx';
 export default function Dineout({id,jump}){
-  if(id==='dine-home') return <>
-    <Header title="Kondapur" sub="Hyderabad, Telangana"/>
-    <div className="phone-content dine-home">
-      <SearchBox>Search for restaurants or cuisines</SearchBox>
-      <div className="dine-banner"><Img url={a.dining} focal="center 65%"/><div><small>DINEOUT</small><strong>Good times<br/>are on the menu.</strong><span>Find your next table</span></div></div>
-      <Chips items={['Near me','Table booking','Buffets','Rooftop']}/>
-      <Section title="Great places near you"><VenueCard name={v.name} sub={v.cuisine+' · '+v.cost} detail={v.area+' · '+v.distance} img={a.cafe} rating={v.rating} offer="Flat 20% off on pre-booking" onClick={()=>jump('dine-details')}/></Section>
-    </div><Nav dine jump={jump}/>
-  </>;
+  if(id==='dine-home') return <AndroidHome dine jump={jump}/>;
   if(id==='dine-details') return <>
     <Header title="Restaurant details" back="dine-home" jump={jump}/>
     <div className="phone-content">

@@ -1,18 +1,11 @@
 import React from 'react';
+import AndroidHome from '../home/AndroidHome.jsx';
 import {BadgeCheck, Bike, CreditCard, ShoppingBag, ReceiptText} from 'lucide-react';
 import {artBank as a,food,money} from '../../fixtures/staged.js';
 import {Chips,Header,Img,ItemRow,MapPin,Nav,Primary,Rating,SearchBox,Section,VenueCard} from '../../components/ui.jsx';
 const categories=[['Biryani','biryani'],['Burgers','burger'],['Pizza','pizza'],['Dosa','dosa']];
 export default function Food({id,jump}){
-  if(id==='food-home') return <>
-    <Header title="Kondapur" sub="Hyderabad, Telangana"/>
-    <div className="phone-content home-food">
-      <SearchBox>Search for biryani, pizza and more</SearchBox>
-      <div className="food-banner"><div><small>FOOD DELIVERY</small><strong>Good food.<br/>Good mood.</strong><span>Discover restaurants nearby</span></div><Img url={a.biryani} className="banner-food"/></div>
-      <Section title="What’s on your mind?"><div className="categories">{categories.map(([label,key])=><div key={key}><Img url={a[key]||a.bowl}/><span>{label}</span></div>)}</div></Section>
-      <Section title="Top restaurants near you"><VenueCard name={food.name} sub={'Biryani, North Indian • '+food.eta} rating={food.rating} img={a.biryani} onClick={()=>jump('food-menu')}/></Section>
-    </div><Nav jump={jump}/>
-  </>;
+  if(id==='food-home') return <AndroidHome jump={jump}/>;
   if(id==='food-menu'||id==='food-added') return <>
     <Header title={food.name} back="food-home" jump={jump}/>
     <div className="phone-content">

@@ -4,6 +4,7 @@ import {Play,Pause,RotateCcw,SkipBack,SkipForward,Smartphone,Clapperboard,ArrowU
 import Phone from './components/device/Phone.jsx';
 import {atTime,duration,offsets,scenes,sceneTime} from './timeline/scenes.mjs';
 import './style.css';
+import "./scenes/home/home.css";
 const fmt=ms=>'0:'+Math.floor(ms/1000).toString().padStart(2,'0');
 const params=new URLSearchParams(location.search);
 const recording=params.get('record')==='1';
@@ -29,7 +30,7 @@ function App(){
       <section className="story">
         <p className="eyebrow"><span/> PHASE 01 / CURRENT EXPERIENCE</p>
         <h1>One phone.<br/><em>Two journeys.</em></h1>
-        <p className="intro">A scripted recreation of Swiggy Food and Dineout in Hyderabad. No live orders, reservations, or payments.</p>
+        <p className="intro">A scripted Android simulation of Swiggy Food and Dineout. No live orders, reservations, or payments.</p>
         <div className="flow-tabs" aria-label="Choose journey"><button className={scene.flow==='Food'?'active':''} onClick={()=>jump('food-home')}>01 <b>Food</b></button><button className={scene.flow==='Dineout'?'active':''} onClick={()=>jump('dine-home')}>02 <b>Dineout</b></button></div>
         <div className="story-current" key={scene.id}><span>SCENE {String(index+1).padStart(2,'0')} / 10</span><h2>{scene.title}</h2><p>{scene.line}</p></div>
       </section>
