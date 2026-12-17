@@ -52,7 +52,7 @@ function description(scene, choices, check) {
   if (choices.settled && scene.id === 'dine')
     return ['Back on Dineout', 'Open DineCash beside search to see the reward from your meal.'];
   if (choices.food !== undefined) return foodCopy[choices.food];
-  if (choices.history?.length && ['ask', 'taste', 'answer', 'mild'].includes(scene.id))
+  if (choices.history?.length && ['ask', 'taste', 'region', 'answer', 'mild'].includes(scene.id))
     return [
       'Ask MenuDot',
       'Try a follow-up about spice, ingredients or price. Add your pick straight from the chat.',

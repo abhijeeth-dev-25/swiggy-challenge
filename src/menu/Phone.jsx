@@ -27,6 +27,7 @@ function Screen(props) {
       return <Menu {...props} />;
     case 'ask':
     case 'taste':
+    case 'region':
     case 'mild':
     case 'language':
     case 'answer':
@@ -52,7 +53,7 @@ function Screen(props) {
       return <Receipt {...props} />;
   }
 }
-const samePage = new Set(['dine', 'taste', 'language', 'answer', 'mild', 'dish', 'details']);
+const samePage = new Set(['dine', 'taste', 'region', 'language', 'answer', 'mild', 'dish', 'details']);
 
 export const phoneWidth = 410,
   phoneHeight = 886;

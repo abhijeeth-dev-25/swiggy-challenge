@@ -120,27 +120,6 @@
 .md-glass .chat-response p:not(:lang(en)) {
   line-height: 1.65;
 }
-.chat-facts {
-  display: flex;
-  gap: 7px;
-  margin-top: 13px;
-  flex-wrap: wrap;
-}
-.chat-facts span {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 8px;
-  font-size: 13px;
-  font-weight: 610;
-  border-radius: 8px;
-  color: #efc68e;
-  background: #342613;
-}
-.chat-facts span + span {
-  color: #d4d5db;
-  background: #24252b;
-}
 .chat-dish {
   margin: 13px 0 0;
   border: 1px solid #303338;
@@ -367,5 +346,291 @@
       opacity: 0;
       transform: translateY(9px);
     }
+  }
+}
+
+/* The newest dish reply occupies the reading area. Earlier messages stay above it. */
+.chat-stream {
+  position: relative;
+  overflow-anchor: none;
+}
+.chat-focus {
+  min-height: 100%;
+  display: flow-root;
+}
+.chat-focus .chat-query {
+  margin: 14px 0 12px auto;
+  padding: 11px 14px;
+  max-width: 93%;
+}
+.chat-focus .chat-agent {
+  margin: 9px 0 6px;
+}
+.md-glass .chat-focus .chat-response p {
+  font-size: 16px;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.chat-listen {
+  margin-left: auto;
+  position: relative;
+}
+.md-glass .chat-listen button {
+  height: 36px;
+  width: 38px;
+  border-radius: 50%;
+  color: #dadfe4;
+  background: #1e2226;
+}
+.chat-listen button[aria-pressed='true'] {
+  color: #7ae6b3;
+  background: #16362b;
+}
+.chat-listen span {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  top: 40px;
+  background: #32373f;
+  color: white;
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 12px;
+  font-weight: 550;
+  font-size: 14px;
+  box-shadow: 0 3px 16px #0006;
+  border-radius: 10px;
+}
+.chat-focus .chat-dish {
+  padding: 14px;
+  margin-top: 13px;
+  border-radius: 20px;
+  border-color: #34373d;
+}
+.dish-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+.md-studio .dish-title img {
+  width: 64px;
+  height: 57px;
+  border-radius: 12px;
+  object-position: 50% 55%;
+}
+.dish-title b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 18px;
+  letter-spacing: -0.55px;
+}
+.dish-title small {
+  margin-top: 4px;
+  font-size: 14px;
+  color: #c0c5ce;
+}
+.dish-info,
+.heat-compare {
+  border-top: 1px solid #34373d;
+  border-bottom: 1px solid #34373d;
+  padding: 12px 0;
+}
+.dish-info small,
+.heat-compare small {
+  font-size: 13px;
+  font-weight: 520;
+  color: #bdc0c9;
+}
+.heat-level,
+.heat-compare > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.heat-level b,
+.heat-compare > div > span:first-child {
+  font-size: 16px;
+  font-weight: 700;
+}
+.heat-level b {
+  display: block;
+  margin-top: 2px;
+}
+.dish-heat,
+.dish-heat > span {
+  display: flex;
+  align-items: center;
+}
+.dish-heat {
+  gap: 9px;
+  flex-shrink: 0;
+}
+.dish-heat svg {
+  color: #61656e;
+}
+.dish-heat .lit {
+  color: #ff8753;
+}
+.dish-heat b {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.dish-heat b span {
+  font-size: 14px;
+  color: #b2b6c1;
+  font-weight: 550;
+}
+.dish-ingredients {
+  margin-top: 11px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #eff0f4;
+}
+.dish-ingredients small {
+  margin-bottom: 3px;
+}
+.dish-sides {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+  margin-top: 10px;
+  color: #bcc1ca;
+}
+.md-glass .dish-sides b {
+  color: #eeeef1;
+  font-weight: 580;
+}
+.heat-compare > div + div {
+  margin-top: 15px;
+}
+.heat-compare small {
+  margin-top: 3px;
+  font-size: 14px;
+}
+.podi-choice {
+  padding-top: 12px;
+}
+.dish-guide .choice-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 620;
+  color: #e8e9ed;
+  padding: 0;
+  background: none;
+  border: none;
+}
+.dish-guide .choice-label.kitchen-note {
+  color: var(--green);
+}
+.serve-choice {
+  display: grid;
+  grid-template-columns: 0.85fr 1.4fr;
+  gap: 8px;
+  margin-top: 9px;
+}
+.md-glass .serve-choice button {
+  min-height: 42px;
+  gap: 7px;
+  border-radius: 11px;
+  border: 1px solid #43474d;
+  background: #23262b;
+  font-size: 14px;
+  padding: 6px 4px;
+  letter-spacing: -0.15px;
+  font-weight: 600;
+}
+.md-glass .serve-choice button[aria-pressed='true'] {
+  background: #103127;
+  color: #88f0bf;
+  border-color: #3caa79;
+}
+.serve-choice i {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #8c919b;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.serve-choice [aria-pressed='true'] i {
+  background: var(--green);
+  color: #072c20;
+  border-color: var(--green);
+}
+.md-glass .add-choice {
+  width: 100%;
+  margin-top: 13px;
+  border-radius: 12px;
+  background: #00834b;
+  color: white;
+  gap: 9px;
+  font-size: 17px;
+  font-weight: 740;
+  min-height: 46px;
+}
+.add-choice i {
+  height: 4px;
+  width: 4px;
+  background: #d4ffed;
+  border-radius: 50%;
+}
+.md-glass .add-choice:hover {
+  background: #006f42;
+}
+.md-glass .serve-choice button:not(:lang(en)),
+.md-glass .add-choice:not(:lang(en)) {
+  letter-spacing: 0;
+}
+.md-glass .guide .chat-suggestions button {
+  flex-shrink: 0;
+  padding: 0 11px;
+}
+@media (max-width: 370px) {
+  .app-mode .chat-stream {
+    padding-inline: 11px;
+  }
+  .app-mode .chat-focus .chat-dish {
+    padding: 11px;
+  }
+  .app-mode .dish-title b {
+    font-size: 16px;
+  }
+  .app-mode .dish-heat svg {
+    width: 17px;
+  }
+  .app-mode .serve-choice button {
+    gap: 5px;
+    font-size: 13px;
+  }
+}
+
+/* Immersive phones have no simulated status bar above the header. */
+.app-mode .guide .chat-stream {
+  background: var(--base);
+}
+@media (max-width: 364px) {
+  .app-mode .guide .md-head .md-language {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .app-mode .guide .md-language svg:first-child,
+  .app-mode .guide .chat-suggestions button svg {
+    display: none;
+  }
+  .app-mode .guide .chat-suggestions {
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  .app-mode .guide .chat-suggestions button {
+    padding-inline: 8px;
   }
 }

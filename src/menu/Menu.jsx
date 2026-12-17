@@ -1,10 +1,8 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
-  ChevronRight,
   Send,
-  Flame,
-  Wheat,
+  ChevronRight,
   Link2,
   Languages,
   X,
@@ -16,6 +14,7 @@ import {
   Utensils,
   SlidersHorizontal,
 } from 'lucide-react';
+import { DishGuide, Listen, spokenDetails } from './DishGuide.jsx';
 import { Head, Mark, Photo, Face, Tick, Dietary, Action, lift } from './elements.jsx';
 import { money, ease, languages, diners, dishes } from './journey.mjs';
 import {
@@ -26,6 +25,7 @@ import {
   question,
   scripted,
   requestedLanguage,
+  scenario,
 } from './assistant.mjs';
 export function Menu({ go, back, choices }) {
   const open = (item) =>
@@ -180,11 +180,13 @@ function Locale({ show, close, lang, change }) {
 }
 export function Guide({ id, go, local, lang, choices, choose, freeze, manual, reduced }) {
   const selecting = id === 'language',
-    scene = selecting ? choices.returnScene || 'taste' : id;
+    scene = selecting ? choices.returnScene || 'region' : id;
   const history = choices.history?.length ? choices.history : scripted(scene);
   const last = history.at(-1),
     side = choices.side ?? scene === 'mild';
+  const detail = last.intent === 'taste' || last.intent === 'region';
   const { text, cards, rows } = describe(last, lang, choices);
+  const spoken = [text, detail ? spokenDetails(last, lang, side) : rows.flat().join(' ')].join(' ');
   const show = selecting
     ? ease(local, 0, 335)
     : id === 'answer' && !choices.history
@@ -197,16 +199,21 @@ export function Guide({ id, go, local, lang, choices, choose, freeze, manual, re
   const t = (key) => copy(key, lang);
   const previous = history.slice(0, -1);
   const scriptedTurn = !manual && !selecting && !reduced && !choices.history;
-  const appear = scriptedTurn
-    ? ease(local, id === 'answer' ? 60 : id === 'ask' ? 865 : 490, 350)
-    : pending
-      ? 0
-      : 1;
+  const continuing = id === 'mild' && last.intent === 'region';
+  const animatedHeat = scriptedTurn && ['taste', 'region'].includes(id);
+  const appear =
+    scriptedTurn && !continuing
+      ? ease(local, id === 'answer' ? 60 : id === 'ask' ? 865 : 490, 350)
+      : pending
+        ? 0
+        : 1;
   useLayoutEffect(() => {
     const el = list.current;
     // Keep the composer still. Only the conversation scrolls when a reply arrives.
-    el.scrollTop = el.scrollHeight;
-  }, [history.length, lang, pending, side, last.intent, appear === 1]);
+    const current = el.querySelector('.chat-current');
+    el.scrollTop = detail ? current.offsetTop : el.scrollHeight;
+    el.parentElement.querySelector('.chat-suggestions').scrollLeft = 0;
+  }, [history.length, lang, pending, last.query, last.intent, detail, appear === 1]);
   useLayoutEffect(() => () => clearTimeout(sent.current), []);
   function send(turn, locale = lang) {
     if (!turn || pending) return;
@@ -224,6 +231,10 @@ export function Guide({ id, go, local, lang, choices, choose, freeze, manual, re
     }
   }
   function quick(intent) {
+    if (intent === 'region') {
+      const previousComparison = history.findLast((turn) => turn.intent === 'region');
+      return send(previousComparison || scenario.region[0]);
+    }
     const item = last.item;
     const options = [item, item === 'dosa' ? 'bowl' : 'dosa'];
     send({ intent, item, ...(intent === 'compare' ? { options } : {}) });
@@ -249,13 +260,15 @@ export function Guide({ id, go, local, lang, choices, choose, freeze, manual, re
   const shortcuts =
     last.intent === 'budget'
       ? ['taste', 'compare', 'price']
-      : last.intent === 'taste' && last.item === 'dosa' && !side
-        ? ['mild', 'price', 'compare']
-        : last.intent === 'unknown' || last.intent === 'none' || last.intent === 'allergies'
-          ? ['veg', 'taste', 'price']
-          : last.intent === 'price'
-            ? ['taste', 'compare', 'allergies']
-            : ['price', 'taste', 'allergies'];
+      : last.intent === 'taste' && last.item === 'dosa'
+        ? ['region', 'allergies', 'price']
+        : last.intent === 'region'
+          ? ['taste', 'price', 'allergies']
+          : last.intent === 'unknown' || last.intent === 'none' || last.intent === 'allergies'
+            ? ['veg', 'taste', 'price']
+            : last.intent === 'price'
+              ? ['taste', 'compare', 'allergies']
+              : ['price', 'taste', 'allergies'];
   const questionText = question(last, lang);
   return (
     <section className="md-page guide">
@@ -294,13 +307,20 @@ export function Guide({ id, go, local, lang, choices, choose, freeze, manual, re
             </div>
           </div>
         ))}
-        <div className="chat-current" key={[last.intent, last.query, lang, history.length].join('-')}>
-          <div className="chat-query md-prompt" style={lift(scriptedTurn ? ease(local, 0, 285) : 1, 7)}>
+        <div
+          className={'chat-current' + (detail ? ' chat-focus' : '')}
+          key={[last.intent, last.query, lang, history.length].join('-')}
+        >
+          <div
+            className="chat-query md-prompt"
+            style={lift(scriptedTurn && !continuing ? ease(local, 0, 285) : 1, 7)}
+          >
             {questionText}
           </div>
           <div className="chat-agent">
             <Mark size={22} />
             MenuDot
+            <Listen lang={lang} reply={spoken} paused={selecting} disabled={pending || appear === 0} />
           </div>
           {appear === 0 && (
             <div className="chat-typing" aria-label="Preparing reply">
@@ -312,17 +332,19 @@ export function Guide({ id, go, local, lang, choices, choose, freeze, manual, re
           {!pending && (
             <div className="chat-response" style={lift(appear, 12)}>
               <p>{text}</p>
-              {last.intent === 'taste' && last.item === 'dosa' && (
-                <div className="chat-facts">
-                  <span>
-                    <Flame size={15} />
-                    {languages[lang][4]}
-                  </span>
-                  <span>
-                    <Wheat size={15} />
-                    {languages[lang][5]}
-                  </span>
-                </div>
+              {detail && (
+                <DishGuide
+                  turn={last}
+                  lang={lang}
+                  side={side}
+                  add={add}
+                  heatProgress={animatedHeat ? ease(local, 740, 850) : 1}
+                  selectProgress={scriptedTurn && continuing ? ease(local, 0, 300) : 1}
+                  setSide={(value) => {
+                    freeze();
+                    choose({ history, lang, side: value });
+                  }}
+                />
               )}
               {rows.length > 0 && (
                 <div className="chat-math">
@@ -334,18 +356,19 @@ export function Guide({ id, go, local, lang, choices, choose, freeze, manual, re
                   ))}
                 </div>
               )}
-              {cards.map((item, i) => (
-                <DishCard
-                  key={item}
-                  {...{ item, lang, add, side }}
-                  primary={i === 0}
-                  remove={() => {
-                    freeze();
-                    choose({ history: history.filter((turn) => turn.intent !== 'mild'), side: false });
-                  }}
-                  featured={hasPick && last.intent === 'budget' && previous.length === 0}
-                />
-              ))}
+              {!detail &&
+                cards.map((item, i) => (
+                  <DishCard
+                    key={item}
+                    {...{ item, lang, add, side }}
+                    primary={i === 0}
+                    remove={() => {
+                      freeze();
+                      choose({ history: history.filter((turn) => turn.intent !== 'mild'), side: false });
+                    }}
+                    featured={hasPick && last.intent === 'budget' && previous.length === 0}
+                  />
+                ))}
               {last.intent === 'budget' && last.cap && cards.length === 1 && lang === 'en' && (
                 <div className="cap-check">
                   <Check size={17} />
@@ -363,7 +386,7 @@ export function Guide({ id, go, local, lang, choices, choose, freeze, manual, re
         <div className="chat-suggestions native-scroll">
           {shortcuts.map((key) => (
             <button key={key} data-hit={key} disabled={pending} onClick={() => quick(key)}>
-              {t(key)}
+              {t(key === 'region' ? 'home' : key)}
               {key === shortcuts[0] && <ArrowRight size={14} />}
             </button>
           ))}
@@ -387,7 +410,7 @@ export function Guide({ id, go, local, lang, choices, choose, freeze, manual, re
       {show > 0 && (
         <Locale
           show={show}
-          close={() => go(choices.returnScene || 'taste', { lang })}
+          close={() => go(choices.returnScene || 'region', { lang })}
           lang={lang}
           change={langPick}
         />

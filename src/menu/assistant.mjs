@@ -10,8 +10,23 @@ const lexicon = {
     '₹150 ਤੋਂ ਘੱਟ ਵਿੱਚ ਸ਼ਾਕਾਹਾਰੀ ਖਾਣਾ?',
     '₹150ৰ তলত নিৰামিষ কি আছে?',
   ],
+  region: [
+    'I order mild masala dosa in Delhi. How does this compare?',
+    'मैं दिल्ली में हल्का मसाला डोसा खाती हूँ। यहाँ कितना तीखा है?',
+    'ఢిల్లీలో తక్కువ కారం దోసె తింటాను. ఇక్కడ ఎలా ఉంటుంది?',
+    'ਮੈਂ ਦਿੱਲੀ ਵਿੱਚ ਘੱਟ ਮਿਰਚ ਵਾਲਾ ਡੋਸਾ ਖਾਂਦੀ ਹਾਂ। ਇੱਥੇ ਕਿੰਨਾ ਤਿੱਖਾ ਹੈ?',
+    'দিল্লীত মই কম জলা দোছা খাওঁ। ইয়াত কিমান জলা?',
+  ],
+  local: [
+    'Here, red chilli podi goes over the potato filling. Try it on the side and add a pinch at a time.',
+    'यहाँ आलू के ऊपर लाल मिर्च वाली पोडी डालते हैं। पोडी अलग मँगाएँ और थोड़ी-थोड़ी मिलाएँ।',
+    'ఇక్కడ ఆలూ మసాలాపై కారం పొడి వేస్తారు. పొడి విడిగా తెప్పించుకుని కొద్దికొద్దిగా వేసుకోండి.',
+    'ਇੱਥੇ ਆਲੂ ਉੱਤੇ ਲਾਲ ਮਿਰਚ ਵਾਲੀ ਪੋਡੀ ਪਾਉਂਦੇ ਹਨ। ਵੱਖਰੀ ਮੰਗਵਾ ਕੇ ਥੋੜ੍ਹੀ-ਥੋੜ੍ਹੀ ਪਾਓ।',
+    'ইয়াত আলুৰ ওপৰত ৰঙা জলকীয়াৰ পডি দিয়ে। বেলেগে লৈ অলপ অলপকৈ মিহলাওক।',
+  ],
+  home: ['Compare with home', 'घर से तुलना', 'పోల్చి చూడండి', 'ਘਰ ਨਾਲ ਤੁਲਨਾ', 'ঘৰৰ লগত তুলনা'],
   pick: [
-    'Try the podi masala dosa. It’s vegetarian and comes with chutney.',
+    'Try the podi masala dosa. It’s crisp outside with a soft potato filling.',
     'पोडी मसाला डोसा आज़माएँ। यह शाकाहारी है और चटनी के साथ मिलता है।',
     'పొడి మసాలా దోసె ప్రయత్నించండి. ఇది శాకాహారం. చట్నీతో వడ్డిస్తారు.',
     'ਪੋਡੀ ਮਸਾਲਾ ਡੋਸਾ ਅਜ਼ਮਾਓ। ਇਹ ਸ਼ਾਕਾਹਾਰੀ ਹੈ ਤੇ ਚਟਨੀ ਨਾਲ ਮਿਲਦਾ ਹੈ।',
@@ -29,7 +44,8 @@ const lexicon = {
   price: ['My share', 'मेरा हिस्सा', 'నా వాటా', 'ਮੇਰਾ ਹਿੱਸਾ', 'মোৰ ভাগ'],
   compare: ['Compare dishes', 'तुलना करें', 'పోల్చండి', 'ਤੁਲਨਾ ਕਰੋ', 'তুলনা কৰক'],
   veg: ['Vegetarian options', 'शाकाहारी विकल्प', 'శాకాహారం', 'ਸ਼ਾਕਾਹਾਰੀ ਭੋਜਨ', 'নিৰামিষ খাদ্য'],
-  taste: ['How does it taste?', 'स्वाद कैसा है?', 'రుచి ఎలా ఉంటుంది?', 'ਸੁਆਦ ਕਿਹੋ ਜਿਹਾ ਹੈ?', 'সোৱাদ কেনেকুৱা?'],
+  taste: ['Dish details', 'डिश की जानकारी', 'వివరాలు', 'ਵੇਰਵਾ', 'বিৱৰণ'],
+  about: ['What’s in this dish?', 'इस डिश में क्या है?', 'ఇందులో ఏమున్నాయి?', 'ਇਸ ਵਿੱਚ ਕੀ ਹੈ?', 'ইয়াত কি আছে?'],
   allergies: ['Allergens', 'एलर्जी', 'అలెర్జీలు', 'ਐਲਰਜੀ', 'এলাৰ্জি'],
   input: [
     'Ask about this menu…',
@@ -100,18 +116,18 @@ export const copy = (key, lang = 'en') =>
   lexicon[key][Object.keys(languages).indexOf(lang)] || lexicon[key][0];
 export function question(turn, lang) {
   if (turn.query) return turn.query;
-  if (turn.intent === 'taste' && turn.item === 'dosa') return languages[lang][2];
+  if (turn.intent === 'taste') return turn.item === 'dosa' ? languages[lang][2] : copy('about', lang);
   return copy(turn.intent, lang);
 }
 export const scenario = {
   ask: [{ intent: 'budget', item: 'dosa', options: ['dosa'], cap: 150 }],
   taste: [{ intent: 'taste', item: 'dosa' }],
-  mild: [{ intent: 'mild', item: 'dosa' }],
+  region: [{ intent: 'region', item: 'dosa', city: 'Delhi', usual: 1 }],
 };
 export const scripted = (page) => [
   ...scenario.ask,
   ...(page === 'ask' ? [] : scenario.taste),
-  ...(page === 'mild' ? scenario.mild : []),
+  ...(['region', 'language', 'answer', 'mild'].includes(page) ? scenario.region : []),
 ];
 export function requestedLanguage(text) {
   const normalized = text.toLowerCase().trim();
@@ -147,11 +163,45 @@ export function interpret(raw, previous = {}) {
   )
     return answer('allergies');
   if (
+    explicit.length <= 1 &&
+    /portion|quantity|how big|how large|how many|\bserves?\b|servings?|enough for|grams?|pieces?|ingredients?|what.{0,2}s in|customi[sz]|dish details|कितना मिलता|मात्रा|सामग्री|कितने लोग|పదార్థ|ఎంతమంది|పరిమాణం|ਮਾਤਰਾ|ਸਮੱਗਰੀ|পৰিমাণ|উপাদান/.test(
+      q,
+    )
+  )
+    return answer('taste');
+  if (
     /share|split|including lassi|including drink|how much do i owe|my total|my cost|after offer|after discount|my bill|how much.+pay|with lassi|total|per head|per person|group|for (three|3)|हिस्स|बिल|వాటా|బిల్లు|ਹਿੱਸਾ|ਬਿੱਲ|ভাগ|বিল/.test(
       q,
     )
   )
     return answer('price');
+  // Only compare a diner's stated heat preference. Do not infer it from location.
+  const place = q.match(
+    /\b(delhi|mumbai|pune|jaipur|kolkata|chennai|lucknow|chandigarh|bengaluru|bangalore|noida|patna|guwahati|kochi|bhopal|ahmedabad)\b/i,
+  );
+  const city = place
+    ? place[0][0].toUpperCase() + place[0].slice(1)
+    : /दिल्ली|ఢిల్లీ|ਦਿੱਲੀ|দিল্লী/.test(q)
+      ? 'Delhi'
+      : undefined;
+  const heat = q.match(/([1-5])\s*(?:\/|out of)\s*5/);
+  const usual = heat
+    ? Number(heat[1])
+    : /mild|low heat|not spicy|हल्का|कम तीख|తక్కువ కారం|ਘੱਟ ਮਿਰਚ|কম জলা/.test(q)
+      ? 1
+      : /medium heat|medium spic/.test(q)
+        ? 3
+        : /very spicy|extra hot/.test(q)
+          ? 5
+          : null;
+  if (
+    item === 'dosa' &&
+    explicit.length <= 1 &&
+    (city || heat || /back home|at home|my usual|used to|usually|i prefer|i like|घर पर/.test(q))
+  ) {
+    if (usual && (heat || !/₹|budget|under |below /.test(q))) return answer('region', { city, usual });
+    if (!usual && (city || /home|usual/.test(q))) return answer('taste');
+  }
   if (explicit.length > 1 || /compar|versus|\bvs\b|difference|other one|तुलना|పోల్చ|ਤੁਲਨਾ|তুলনা/.test(q)) {
     return answer('compare', { options: [item, explicit[1] || (item === 'dosa' ? 'bowl' : 'dosa')] });
   }
@@ -211,6 +261,8 @@ export function describe(turn, lang = 'en', choices = {}) {
       return result(item === 'dosa' ? languages[lang][3] : t(item), [item]);
     case 'budget':
       return result(options.length === 1 && item === 'dosa' ? t('pick') : t('choices'), options);
+    case 'region':
+      return result(t('local'), ['dosa']);
     case 'mild':
       return result(t('noted'), ['dosa']);
     case 'allergies':

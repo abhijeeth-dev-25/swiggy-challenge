@@ -91,7 +91,7 @@ try {
       await fit(w + 'x' + h + ' ' + s.id);
     }
   }
-  console.log('Fit checked at 7 sizes across all 24 screens.');
+  console.log('Fit checked at 7 sizes across all 25 screens.');
   await page.setViewportSize({ width: 390, height: 844 });
   await seek(0);
   await panel('home');
@@ -144,7 +144,11 @@ try {
   await tap('open');
   await tap('ask');
   await tap('taste');
-  await select('.chat-facts').waitFor();
+  await select('.dish-info').waitFor();
+  assert.match(await get('.dish-title'), /1 large dosa · Serves 1/);
+  assert.match(await get('.dish-ingredients'), /sesame/);
+  assert.equal(await select('.dish-heat .lit').count(), 3);
+  assert.equal(await select('.chat-listen button[aria-label="Read aloud"]').count(), 1);
   for (const [code, [name, , question]] of Object.entries(languages)) {
     await tap('language');
     await tap(code);
@@ -152,8 +156,23 @@ try {
     assert.equal(await get('.md-prompt'), question);
     await fit(name);
   }
+  await tap('region');
+  await select('.heat-compare').waitFor();
+  await tap('language');
+  await tap('hi');
+  await select('.heat-compare').waitFor();
+  assert.match(await get('.heat-compare'), /दिल्ली/);
+  assert.match(await get('.heat-compare'), /हैदराबाद/);
+  assert.deepEqual(await select('.heat-compare .dish-heat').allTextContents(), ['1/5', '3/5']);
   await tap('mild');
   await select('.kitchen-note').waitFor();
+  await tap('regular');
+  assert.equal(await select('.kitchen-note').count(), 0);
+  await tap('mild');
+  await tap('language');
+  await tap('en');
+  assert.equal(await select('[data-hit="mild"]').getAttribute('aria-pressed'), 'true');
+  assert.match(await get('.choice-label'), /Kitchen note saved/);
   await tap('add');
   assert.match(await get('.md-added'), /Podi on the side/);
   await tap('invite');
@@ -182,7 +201,12 @@ try {
     await input.press('Enter');
     await select('.chat-response').waitFor();
   };
+  await ask('I like mild dosa in Pune. How does it compare?');
+  assert.match(await get('.heat-compare'), /Pune/);
+  assert.equal(await select('[data-hit="regular"]').getAttribute('aria-pressed'), 'true');
   await ask('How does the grain bowl taste?');
+  assert.match(await get('.dish-title'), /300 g/);
+  assert.equal(await select('.serve-choice').count(), 0);
   assert.match(await get('.chat-response'), /crunchy/);
   await ask('Is it spicy?');
   assert.match(await get('.chat-response'), /mild/);

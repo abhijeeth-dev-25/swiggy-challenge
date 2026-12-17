@@ -14,8 +14,8 @@ import {
   cashText,
 } from '../src/menu/journey.mjs';
 test('the walkthrough is seekable at every cut and chapter', () => {
-  assert.equal(scenes.length, 24);
-  assert.equal(new Set(scenes.map((s) => s.id)).size, 24);
+  assert.equal(scenes.length, 25);
+  assert.equal(new Set(scenes.map((s) => s.id)).size, 25);
   assert.equal(clock(61000), '1:01');
   assert.equal(atTime(-900), 0);
   assert.equal(atTime(duration), scenes.length - 1);
@@ -132,4 +132,28 @@ test('simulated DineCash comes from the payer share in paise and leaves the bill
   assert.equal(cashText(rewardFor(b.me.equal)), '₹41.80');
   assert.equal(cashText(0), '₹0');
   assert.equal(b.total, 627);
+});
+
+import { details } from '../src/menu/dishNotes.mjs';
+import { scripted, question } from '../src/menu/assistant.mjs';
+test('personal heat comparison is explicit and independent of language or city', () => {
+  for (const lang of Object.keys(languages)) {
+    const turn = scripted('region').at(-1);
+    assert.equal(interpret(question(turn, lang)).intent, 'region', lang);
+    for (const dish of ['dosa', 'bowl', 'biryani']) {
+      const recipe = details(dish, lang);
+      assert.ok(recipe.ingredients && recipe.portion && recipe.sides);
+      assert.ok(recipe.heat >= 1 && recipe.heat <= 5);
+    }
+  }
+  assert.equal(interpret('I am from Delhi. What is this dosa like?').intent, 'taste');
+  assert.equal(interpret('My usual dosa in Delhi is 4/5').usual, 4);
+  assert.equal(interpret('I like mild food in Pune').usual, 1);
+  assert.equal(interpret('What is the portion size?').intent, 'taste');
+  assert.equal(interpret('Is this enough for 3?').intent, 'taste');
+  assert.equal(interpret('How many grams in the biryani?').item, 'biryani');
+  assert.equal(interpret('What are the ingredients? Is there sesame?').intent, 'allergies');
+  assert.equal(interpret('I like mild veg food under ₹150').intent, 'budget');
+  assert.equal(interpret('customize my dosa').intent, 'taste');
+  assert.deepEqual(scripted('region'), scripted('answer'));
 });
