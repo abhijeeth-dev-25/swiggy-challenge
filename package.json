@@ -8,8 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
-    "test:browser": "node scripts/browser-check.mjs",
-    "record": "node scripts/record.mjs"
+    "test:browser": "node scripts/browser-check.mjs && node scripts/check-menu.mjs",
+    "record": "node scripts/record.mjs && node scripts/soundtrack.mjs",
+    "record:baseline": "node scripts/record-baseline.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

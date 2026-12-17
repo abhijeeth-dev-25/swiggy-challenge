@@ -1,0 +1,624 @@
+@font-face {
+  font-family: Dot;
+  src: url('./fonts/dm.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Deva;
+  src: url('./fonts/Devanagari.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: Telugu;
+  src: url('./fonts/Telugu.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: Punjabi;
+  src: url('./fonts/Gurmukhi.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: Assamese;
+  src: url('./fonts/Bengali.ttf') format('truetype');
+  font-display: swap;
+}
+html.md-demo {
+  --plum: #261b27;
+  --ink: #261e29;
+  --orange: #fc5709;
+  --accent: #cf4106;
+  --peach: #fff1e6;
+  --bg: #fffdfb;
+  --line: #ece8e5;
+  --muted: #726e75;
+  --green: #03745b;
+  --mint: #eaf8f3;
+  font-family: Dot, Deva, Telugu, Punjabi, Assamese, system-ui, sans-serif;
+  color: var(--ink);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  background: var(--bg);
+}
+.md-studio * {
+  box-sizing: border-box;
+}
+.md-studio :is(h1, h2, h3, p, small, b, strong) {
+  margin: 0;
+}
+.md-studio button {
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  font-size: inherit;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.16s,
+    background-color 0.16s,
+    box-shadow 0.16s;
+}
+.md-studio button:active {
+  filter: brightness(0.94);
+}
+.md-studio button:focus-visible,
+.md-studio input:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+.md-studio button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.md-studio img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.md-studio svg {
+  flex-shrink: 0;
+}
+.md-studio small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.md-studio em,
+.md-studio i {
+  font-style: normal;
+}
+.md-studio {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 500px;
+  display: grid;
+  grid-template-rows: 74px 1fr 80px;
+  justify-items: center;
+  padding: 0 clamp(26px, 5vw, 100px);
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 75% 54%, #ffeee1 0, rgba(255, 246, 236, 0.63) 28%, transparent 54%),
+    var(--bg);
+}
+.md-top,
+.md-stage,
+.md-controls {
+  width: min(100%, 1200px);
+  display: flex;
+  align-items: center;
+}
+.md-top {
+  justify-content: space-between;
+}
+.md-brand {
+  display: flex;
+  align-items: center;
+  font-size: 23px;
+  letter-spacing: -1.25px;
+  color: var(--plum);
+}
+.md-brand b {
+  font-weight: 880;
+}
+.md-brand b span {
+  color: var(--orange);
+}
+.md-brand i {
+  margin-right: 9px;
+  width: 37px;
+  height: 37px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(140deg, #ff7024, #f04804);
+  color: white;
+}
+.md-wordmark {
+  display: flex;
+  align-items: center;
+  color: #70686c;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.3px;
+  gap: 16px;
+  margin-left: 16px;
+}
+.md-wordmark:before {
+  content: '';
+  height: 18px;
+  border-left: 1px solid #d8d2ce;
+}
+.md-sim {
+  font-weight: 600;
+  font-size: 13px;
+  color: #70686c;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.md-sim i,
+.md-online i {
+  height: 7px;
+  width: 7px;
+  background: var(--orange);
+  border-radius: 100%;
+  display: inline-block;
+}
+.md-stage {
+  display: grid;
+  grid-template-columns: 1.04fr 0.96fr;
+  min-height: 0;
+  height: 100%;
+  gap: 3.8vw;
+}
+.md-device {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  position: relative;
+}
+.md-story {
+  padding-left: 3%;
+  width: 100%;
+  max-width: 590px;
+}
+.md-chapters {
+  display: flex;
+  max-width: 440px;
+  gap: 8px;
+  margin-bottom: clamp(24px, 5vh, 55px);
+}
+.md-chapters button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  align-items: start;
+  color: #817a7a;
+  font-weight: 570;
+  gap: 10px;
+  padding: 6px 0;
+}
+.md-chapters button[aria-current='step'],
+.md-chapters button:hover {
+  color: var(--accent);
+  font-weight: 760;
+}
+.md-chapters button span {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #e8e3de;
+}
+.md-chapters button[aria-current='step'] span {
+  background: #ffc09d;
+}
+.md-chapters i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--orange);
+  transform-origin: left;
+  border-radius: 10px;
+}
+.md-caption h1 {
+  font-size: clamp(41px, min(5.35vw, 8.5vh), 78px);
+  font-weight: 835;
+  letter-spacing: -0.062em;
+  line-height: 1.02;
+  color: var(--plum);
+  text-wrap: balance;
+}
+.md-caption em {
+  color: #e84a06;
+  display: block;
+}
+.md-caption p {
+  font-size: clamp(17px, 1.6vw, 23px);
+  line-height: 1.47;
+  color: #6d6269;
+  letter-spacing: -0.025em;
+  margin-top: 22px;
+  max-width: 445px;
+  text-wrap: pretty;
+}
+.md-cta-row {
+  margin-top: clamp(24px, 5.4vh, 50px);
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+.md-cta-row .md-watch {
+  background: var(--plum);
+  color: white;
+  font-size: 16px;
+  padding: 0 25px;
+  height: 55px;
+  gap: 12px;
+  font-weight: 680;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px #36232312;
+}
+.md-cta-row .md-watch:hover {
+  background: #412f40;
+}
+.md-cta-row .md-next {
+  font-size: 16px;
+  font-weight: 650;
+  gap: 6px;
+}
+.md-cta-row .md-next:hover {
+  color: var(--accent);
+}
+.md-controls {
+  gap: 9px;
+  align-self: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 620;
+  font-size: 14px;
+}
+.md-controls button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.md-controls button:hover {
+  background: #f7ece5;
+}
+.md-controls button.ctrl-play {
+  background: #ea4d08;
+  color: white;
+  width: 43px;
+  height: 43px;
+  margin-right: 5px;
+}
+.md-controls time {
+  margin: 0 9px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+.md-controls .md-speed {
+  width: 45px;
+  border-radius: 10px;
+}
+.md-controls input {
+  --rail: linear-gradient(to right, var(--orange) var(--fill), #e9e1db 0);
+  margin: 0;
+  height: 38px;
+  padding: 0;
+  appearance: none;
+  background: transparent;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  accent-color: var(--orange);
+}
+.md-controls input::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 8px;
+  background: var(--rail);
+}
+.md-controls input::-webkit-slider-thumb {
+  height: 14px;
+  width: 14px;
+  background: var(--orange);
+  appearance: none;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #fff;
+}
+.md-controls input::-moz-range-track {
+  height: 5px;
+  border-radius: 8px;
+  background: var(--rail);
+}
+.md-controls input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--orange);
+  border-radius: 50%;
+  border: 2px solid white;
+}
+
+/* Portrait recording uses a fixed camera. Each sentence appears below the device. */
+@media (max-width: 780px) and (orientation: portrait) {
+  .md-studio {
+    padding: 0 16px;
+    grid-template-rows: 46px 1fr calc(52px + env(safe-area-inset-bottom));
+    background: #fffdfa;
+  }
+  .md-brand {
+    font-size: 18px;
+    letter-spacing: -0.7px;
+  }
+  .md-brand i {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    margin-right: 6px;
+  }
+  .md-brand i svg {
+    width: 21px;
+  }
+  .md-wordmark {
+    display: none;
+  }
+  .md-sim {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .md-stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: 30px minmax(0, 1fr) clamp(79px, 11.4vh, 115px);
+    gap: 4px;
+  }
+  .md-story {
+    display: contents;
+  }
+  .md-chapters {
+    max-width: none;
+    margin: 0;
+    padding: 0 2px;
+    align-self: stretch;
+    gap: 6px;
+  }
+  .md-chapters button {
+    font-size: 11px;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+  }
+  .md-chapters button span {
+    height: 3px;
+  }
+  .md-device {
+    grid-row: 2;
+  }
+  .md-caption {
+    grid-row: 3;
+    align-self: center;
+    text-align: center;
+    max-width: 450px;
+    justify-self: center;
+  }
+  .md-caption h1 {
+    font-size: clamp(17px, 5.1vw, 24px);
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+  }
+  .md-caption p {
+    margin: 5px auto 0;
+    line-height: 1.3;
+    font-size: clamp(13px, 3.6vw, 16px);
+    text-wrap: balance;
+  }
+  .md-caption em {
+    display: inline;
+  }
+  .md-cta-row {
+    display: none;
+  }
+  .md-controls {
+    gap: 2px;
+    max-width: 510px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .md-controls button {
+    width: 31px;
+    height: 36px;
+  }
+  .md-controls button.ctrl-play {
+    width: 38px;
+    height: 38px;
+    margin-right: 2px;
+  }
+  .md-controls time {
+    font-size: 10px;
+    margin: 0 4px;
+  }
+  .md-controls .md-speed {
+    font-size: 12px;
+    width: 35px;
+  }
+  .md-controls button[aria-label*='screen'] {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .md-studio {
+    grid-template-rows: 40px 1fr 47px;
+    min-height: 310px;
+  }
+  .md-brand {
+    font-size: 17px;
+  }
+  .md-brand i {
+    width: 29px;
+    height: 29px;
+  }
+  .md-top .md-wordmark {
+    font-size: 12px;
+  }
+  .md-chapters {
+    margin: 0 0 12px;
+  }
+  .md-chapters button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .md-caption h1 {
+    font-size: clamp(26px, 4.5vw, 43px);
+  }
+  .md-caption p {
+    font-size: 15px;
+    margin-top: 12px;
+  }
+  .md-cta-row {
+    margin-top: 16px;
+    gap: 10px;
+  }
+  .md-cta-row .md-watch {
+    font-size: 13px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 11px;
+  }
+  .md-cta-row .md-next {
+    font-size: 13px;
+  }
+  .md-controls {
+    gap: 2px;
+  }
+  .md-controls button.ctrl-play {
+    width: 34px;
+    height: 34px;
+  }
+}
+.md-studio.recording {
+  background: radial-gradient(ellipse 62% 45% at 50% 50%, #ffeade 0%, #fffbf6 65%, #fffdfa 100%);
+  padding: 0 34px;
+  grid-template-rows: 74px 1fr;
+  min-height: 0;
+}
+.recording .md-brand {
+  font-size: 29px;
+  letter-spacing: -1.7px;
+}
+.recording .md-brand i {
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+  margin-right: 10px;
+}
+.recording .md-brand i svg {
+  width: 30px;
+  height: 30px;
+}
+.recording .md-wordmark {
+  display: flex;
+  font-size: 18px;
+}
+.recording .md-sim {
+  font-size: 17px;
+  gap: 8px;
+}
+.recording .md-stage {
+  grid-template-columns: 1fr;
+  grid-template-rows: 48px minmax(0, 1fr) 152px;
+  gap: 4px;
+}
+.recording .md-story {
+  display: contents;
+}
+.recording .md-device {
+  grid-row: 2;
+}
+.recording .md-chapters {
+  max-width: none;
+  margin: 0;
+  gap: 9px;
+  padding: 0;
+}
+.recording .md-chapters button {
+  align-items: center;
+  padding: 0;
+  gap: 4px;
+  font-size: 17px;
+}
+.recording .md-chapters button span {
+  height: 4px;
+}
+.recording .md-caption {
+  grid-row: 3;
+  align-self: center;
+  text-align: center;
+  max-width: 100%;
+  padding-bottom: 10px;
+}
+.recording .md-caption h1 {
+  font-size: 38px;
+  line-height: 1.1;
+  letter-spacing: -1.7px;
+}
+.recording .md-caption em {
+  display: inline;
+}
+.recording .md-caption p {
+  font-size: 23px;
+  line-height: 1.3;
+  letter-spacing: -0.45px;
+  margin: 9px auto 0;
+  max-width: 650px;
+  text-wrap: balance;
+  color: #5e5258;
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-studio *,
+  .md-studio *:before,
+  .md-studio *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.md-studio {
+  grid-template-columns: minmax(0, 1fr);
+}
+.md-top,
+.md-stage,
+.md-story,
+.md-controls {
+  min-width: 0;
+}
+.md-controls input {
+  width: 0;
+}
+@media (max-width: 370px) and (orientation: portrait) {
+  .md-controls time {
+    margin: 0 2px;
+  }
+  .md-controls button {
+    width: 29px;
+  }
+  .md-controls .md-speed {
+    width: 31px;
+  }
+}

@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {duration,offsets,scenes} from '../src/timeline/scenes.mjs';
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 const page=await browser.newPage({viewport:{width:1280,height:960}});
 const errors=[],external=[];
 page.on('pageerror',error=>errors.push(String(error)));
 page.on('request',req=>{if(/^https?:/.test(req.url()))external.push(req.url());});
 try{
  const file=pathToFileURL(process.cwd()+'/dist/index.html').href;
- await page.goto(file);
+ await page.goto(file+'?view=original');
  await page.getByText('FOMO DEALS',{exact:true}).waitFor();
  assert.equal(await page.getByRole('navigation',{name:'Swiggy services'}).getByRole('button').count(),4);
  assert.equal(await page.getByRole('navigation',{name:'Food tabs'}).getByRole('button').count(),5);
@@ -55,7 +55,7 @@ try{
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.screenshot({path:'out/mobile.png',animations:'disabled',fullPage:true});
  await page.setViewportSize({width:720,height:1280});
- await page.goto(file+'?record=1');
+ await page.goto(file+'?view=original&record=1');
  await page.evaluate(t=>window.demo.seek(t),offsets[6]+1000);
  await page.locator('[data-scene="dine-details"]').waitFor();
  await page.screenshot({path:'out/portrait.png',animations:'disabled'});
