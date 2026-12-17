@@ -56,6 +56,8 @@ const fit = async (context) => {
       '.current button,.current small,.current strong,.current h2,.current h3,.current p,.current .md-pad',
     )) {
       const r = bounds(item);
+      // Off-screen cards and previous replies are contained in local scroll views.
+      if (item.closest('.native-scroll') && !item.dataset.hit && !item.matches('.md-pad')) continue;
       if (
         r.x < phone.left - 1 ||
         r.right > phone.right + 1 ||
@@ -89,12 +91,11 @@ try {
       await fit(w + 'x' + h + ' ' + s.id);
     }
   }
-  console.log('Fit checked at 7 sizes across all 20 screens.');
+  console.log('Fit checked at 7 sizes across all 22 screens.');
   await page.setViewportSize({ width: 390, height: 844 });
   await seek(0);
-  await tap('start');
   await panel('home');
-  await btn('Food');
+  await tap('food');
   await btn(/Add to cart/);
   await btn(/View cart/);
   await btn(/Preview checkout/);
@@ -102,12 +103,16 @@ try {
   await btn('Explore Dineout');
   await panel('dine');
   await tap('book');
+  await panel('venue');
+  await tap('reserve');
   await btn('8:00 pm');
   await tap('confirm');
   assert.match(await get('.md-ticket-meta'), /8:00 pm/);
   await tap('scan');
   await tap('open');
   await tap('ask');
+  await tap('taste');
+  await select('.chat-facts').waitFor();
   for (const [code, [name, , question]] of Object.entries(languages)) {
     await tap('language');
     await tap(code);
@@ -115,7 +120,10 @@ try {
     assert.equal(await get('.md-prompt'), question);
     await fit(name);
   }
+  await tap('mild');
+  await select('.kitchen-note').waitFor();
   await tap('add');
+  assert.match(await get('.md-added'), /Podi on the side/);
   await tap('invite');
   await tap('budget');
   await panel('budget');
@@ -128,6 +136,42 @@ try {
   assert.match(await get('.md-due'), /192/);
   await tap('pay');
   assert.match(await get('.md-result'), /577/);
+  await chapter('Ask AI');
+  const ask = async (text) => {
+    const input = select('.chat-dock input');
+    await input.fill(text);
+    await input.press('Enter');
+    await select('.chat-response').waitFor();
+  };
+  await ask('How does the grain bowl taste?');
+  assert.match(await get('.chat-response'), /crunchy/);
+  await ask('Is it spicy?');
+  assert.match(await get('.chat-response'), /mild/);
+  await ask('Any allergens?');
+  assert.equal(await select('.chat-dish').count(), 0);
+  await ask('veg under 100');
+  assert.match(await get('.chat-response'), /No matching/);
+  await ask('Compare dosa and bowl');
+  assert.equal(await select('.chat-dish').count(), 2);
+  await ask('what is my share with lassi?');
+  assert.match(await get('.chat-math'), /₹139/);
+  await ask('Explain in Telugu');
+  assert.equal(await select('.chat-stream').getAttribute('lang'), 'te');
+  assert.match(await get('.chat-math'), /నా వాటా/);
+  await ask('English please');
+  await ask('vegetarian under ₹220');
+  await btn('Add Garden grain bowl');
+  await tap('invite');
+  assert.match(await get('.md-total'), /767/);
+  await tap('budget');
+  await tap('keep');
+  assert.match(await get('.md-total'), /707/);
+  await tap('order');
+  await tap('bill');
+  await tap('dish');
+  await tap('meera');
+  assert.match(await get('.md-detail'), /209/);
+  assert.match(await get('.saved'), /219/);
   await chapter('Split');
   for (const mode of ['equal', 'dish']) {
     if (mode === 'dish') await tap('dish');
@@ -158,6 +202,46 @@ try {
   await page.getByRole('button', { name: 'Restart' }).click();
   assert.equal(+(await slider.inputValue()), 0);
   console.log('Delivery, booking, five languages, swap, expandable shares, payments and replay passed.');
+  await chapter('Book');
+  await page.getByRole('button', { name: 'Try app' }).click();
+  await tap('dineout');
+  await btn('Scan table QR');
+  await tap('open');
+  await tap('ask');
+  await tap('price');
+  await select('.chat-math').waitFor();
+  assert.match(await get('.chat-math'), /₹159/);
+  await page.setViewportSize({ width: 390, height: 480 });
+  await select('.chat-dock input').focus();
+  await page.waitForTimeout(110);
+  assert.ok(
+    await select('.chat-dock form').evaluate(
+      (el) => el.getBoundingClientRect().bottom <= window.innerHeight + 1,
+    ),
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Back to demo' }).click();
+  for (const [width, height] of [
+    [320, 568],
+    [375, 667],
+    [390, 844],
+    [412, 915],
+    [430, 932],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(local + '?app=1');
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(120);
+    for (const [i, s] of scenes.entries()) {
+      await seek(offsets[i] + s.length - 910);
+      const overflow = await current.evaluate((el) => {
+        const panel = el.querySelector('.md-page');
+        return panel ? panel.scrollWidth - panel.clientWidth : 0;
+      });
+      assert.ok(overflow < 2, s.id + ' overflows on ' + width);
+    }
+  }
+  console.log('Full-screen mode, keyboard-height viewport and walk-in prices passed.');
   await page.setViewportSize({ width: 720, height: 1280 });
   await page.goto(local + '?record=1');
   for (const [i, s] of scenes.entries()) {
@@ -206,7 +290,7 @@ try {
     },
     offsets.slice(0, -1),
   );
-  assert.equal(checked, 80);
+  assert.equal(checked, scenes.length * 4);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(local + '?autoplay=1');
   await page.waitForTimeout(200);

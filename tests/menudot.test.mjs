@@ -12,12 +12,12 @@ import {
   clock,
 } from '../src/menu/journey.mjs';
 test('the walkthrough is seekable at every cut and chapter', () => {
-  assert.equal(scenes.length, 20);
-  assert.equal(new Set(scenes.map((s) => s.id)).size, 20);
+  assert.equal(scenes.length, 22);
+  assert.equal(new Set(scenes.map((s) => s.id)).size, 22);
   assert.equal(clock(61000), '1:01');
   assert.equal(atTime(-900), 0);
-  assert.equal(atTime(duration), 19);
-  assert.equal(atTime(duration + 900), 19);
+  assert.equal(atTime(duration), scenes.length - 1);
+  assert.equal(atTime(duration + 900), scenes.length - 1);
   scenes.forEach((s, i) => {
     assert.equal(atTime(offsets[i]), i);
     assert.equal(atTime(offsets[i + 1] - 0.01), i);
@@ -63,4 +63,48 @@ test('the forecast and receipt reconcile for either dish choice', () => {
     );
     assert.ok(Math.max(...parts) - Math.min(...parts) <= 1);
   }
+});
+
+import { interpret, describe, copy, heatFor } from '../src/menu/assistant.mjs';
+test('the menu guide uses the same dishes, prices and shares as checkout', () => {
+  const first = interpret('Vegetarian under ₹150?');
+  assert.deepEqual(first.options, ['dosa']);
+  assert.equal(interpret('What does podi taste like?', first).intent, 'taste');
+  assert.equal(interpret('less spicy please', first).intent, 'mild');
+  assert.equal(interpret('A vegetarian dish under 129').intent, 'none');
+  assert.deepEqual(interpret('veg under ₹220').options, ['dosa', 'bowl']);
+  assert.equal(interpret('is it hot?', interpret('grain bowl')).item, 'bowl');
+  assert.equal(interpret('allergic to sesame, is dosa safe?').intent, 'allergies');
+  assert.equal(interpret('Does this restaurant have a pool?').intent, 'unknown');
+  assert.equal(interpret('पोडी अलग से दें').intent, 'mild');
+  assert.equal(interpret('దోసె కారం ఎలా ఉంటుంది?').intent, 'taste');
+  assert.deepEqual(interpret('compare biryani vs bowl').options, ['bowl', 'biryani']);
+  for (const lang of Object.keys(languages)) {
+    const reply = describe(interpret('my share with lassi', first), lang);
+    assert.equal(reply.rows.at(-2)[1], '₹139');
+    assert.equal(reply.rows.at(-1)[1], '₹627');
+    assert.ok(copy('mild', lang) && heatFor(first.item, lang));
+    assert.equal(describe(interpret('my share', first), lang, { walkIn: true }).rows.at(-2)[1], '₹159');
+    assert.ok(!describe(interpret('allergens'), lang).cards.length);
+  }
+});
+test('custom tables, swaps, offers and walk-ins all reconcile', () => {
+  for (const guests of [1, 2, 3, 4, 5])
+    for (const rate of [0, 20, 30])
+      for (const main of ['dosa', 'biryani', 'bowl'])
+        for (const swap of [false, true]) {
+          const b = bill(swap, main, guests, rate);
+          assert.equal(b.rows.length, guests);
+          assert.equal(b.me.photo, main);
+          assert.equal(b.offer, Math.min(60, Math.round((b.subtotal * rate) / 100)));
+          for (const method of ['equal', 'share'])
+            assert.equal(
+              b.rows.reduce((sum, r) => sum + r[method], 0),
+              b.total,
+            );
+          assert.equal(
+            b.rows.reduce((sum, r) => sum + r.drink, 0),
+            90,
+          );
+        }
 });

@@ -1,0 +1,341 @@
+/* Source-only campaign artwork for the Food and Dineout discovery views. */
+.native-top .campaign-one {
+  background: linear-gradient(white 0 54%, #ff7223 55%, #e83f13);
+  border-radius: 50%;
+  color: #321607;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 850;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  width: 29px;
+  height: 29px;
+  box-shadow:
+    0 0 0 2px #13131c,
+    0 0 0 3px #52525b;
+}
+.campaign-one b {
+  display: block;
+  color: white;
+  letter-spacing: -0.7px;
+}
+.md-glass .native-tabs {
+  height: 77px;
+  padding: 6px 5px 0;
+  gap: 5px;
+  background: var(--base);
+}
+.purple .native-tabs {
+  background: #0d0324;
+}
+.md-glass .native-tabs button {
+  position: relative;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12px;
+  color: #bcb9c6;
+  font-weight: 610;
+  border: 1px solid #ffffff21;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(130deg, #24242a, #161719);
+}
+.md-glass .purple .native-tabs button {
+  background: linear-gradient(130deg, #1a0d30, #21123e);
+}
+.md-glass .native-tabs button[aria-current] {
+  color: white;
+  font-weight: 740;
+  box-shadow: inset 0 1px 1px #ffffff7a;
+  border-color: #ffffffac;
+  border-bottom-color: transparent;
+  background: radial-gradient(ellipse at top, #3a3734 0%, #0b0c0d 72%);
+}
+.md-glass .purple .native-tabs button[aria-current] {
+  background: linear-gradient(135deg, #39117e, #26056a 75%);
+}
+.service-art {
+  width: 44px;
+  height: 44px;
+  position: relative;
+  display: block;
+  filter: drop-shadow(0 3px 4px #0005);
+}
+.service-art i {
+  position: absolute;
+  display: block;
+}
+.art-Food i:first-child {
+  inset: 7px 5px auto;
+  height: 17px;
+  border-radius: 24px 24px 7px 7px;
+  background: radial-gradient(ellipse at 35% 0%, #ffeca0, #ffb145 54%, #c26218);
+  box-shadow: 0 2px 1px #ffdb7a;
+  z-index: 1;
+}
+.art-Food i:nth-child(2) {
+  inset: 23px 5px auto;
+  height: 4px;
+  transform: rotate(-4deg);
+  border-radius: 34%;
+  background: #9cb830;
+  box-shadow:
+    0 3px #ce431b,
+    0 6px 0 1px #682f19;
+  z-index: 1;
+}
+.art-Food i:last-child {
+  inset: 30px 6px auto;
+  height: 9px;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(#e98825, #ffd684, #9c4409);
+}
+.art-Instamart i {
+  height: 20px;
+  width: 10px;
+  background: #e99b2d;
+  left: 26px;
+  top: 8px;
+  border-radius: 40%;
+  transform: rotate(20deg);
+}
+.art-Instamart i:nth-child(2) {
+  left: 9px;
+  transform: rotate(-25deg);
+  background: linear-gradient(90deg, #177b36, #99d768);
+}
+.art-Instamart i:nth-child(3) {
+  inset: 17px 6px auto;
+  width: 32px;
+  height: 20px;
+  transform: none;
+  border-radius: 4px 4px 8px 8px;
+  background: linear-gradient(105deg, #24c0df, #015a94);
+}
+.art-Instamart strong {
+  position: absolute;
+  bottom: 0;
+  left: -3px;
+  background: #0554ee;
+  color: white;
+  padding: 2px 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  border-radius: 3px;
+}
+.art-Dineout i:first-child {
+  height: 8px;
+  top: 31px;
+  left: 6px;
+  right: 6px;
+  background: radial-gradient(ellipse at 50% 0%, #d4681f 15%, #f3e89e 34%, #efe9e1 65%, #85735b);
+  border-radius: 50%;
+}
+.art-Dineout i:nth-child(2) {
+  height: 21px;
+  left: 4px;
+  right: 4px;
+  top: 10px;
+  border-radius: 30px 30px 5px 5px;
+  background: radial-gradient(ellipse at 65% 15%, #dee4a5, #8ba150 45%, #3f5225 82%);
+  box-shadow: 0 2px 0 #ced591;
+}
+.art-Dineout i:last-child {
+  width: 8px;
+  height: 8px;
+  top: 4px;
+  left: 18px;
+  background: radial-gradient(circle at 35% 30%, #edf4bf, #455218);
+  border-radius: 50%;
+}
+.native-tabs button[aria-current] .art-Dineout i:nth-child(2) {
+  top: 6px;
+  transform: rotate(-7deg);
+}
+.native-tabs button[aria-current] .art-Dineout i:last-child {
+  top: 0;
+}
+.art-Scenes i {
+  height: 31px;
+  width: 31px;
+  left: 7px;
+  top: 9px;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(transparent 0 5px, #58154a55 5px 6px),
+    repeating-linear-gradient(90deg, transparent 0 5px, #73145955 5px 6px),
+    radial-gradient(circle at 32% 26%, #fff, #ed9fc4 34%, #8e2e68 78%);
+  transform: rotate(8deg);
+}
+.native-sale .festival-art {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at 34% 45%, #541299, transparent 60%), #26056a;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0 0 24px 24px;
+  justify-content: end;
+}
+.festival-art .campaign-heading {
+  display: flex;
+  align-items: center;
+  padding: 2px 12px 7px;
+  justify-content: space-between;
+  flex: 1;
+}
+.campaign-heading > b {
+  font-size: clamp(26px, 8vw, 34px);
+  letter-spacing: -1.9px;
+  font-weight: 1000;
+  color: white;
+  transform: rotate(-2deg);
+}
+.campaign-heading em {
+  color: #fb76ea;
+}
+.campaign-heading > span {
+  display: flex;
+  align-items: center;
+}
+.md-glass .native-sale .campaign-heading img {
+  width: 49px;
+  height: 49px;
+  border: 2px solid #e767c3;
+  border-radius: 50%;
+  margin-left: -7px;
+  transform: rotate(-12deg);
+  box-shadow: 0 5px 8px #08032155;
+}
+.md-glass .native-sale .campaign-heading img + img {
+  border-color: #ffbb3c;
+  transform: rotate(12deg);
+}
+.sale-tiles {
+  display: flex;
+  gap: 10px;
+  padding-left: 11px;
+  height: 44%;
+}
+.sale-tiles > span {
+  flex: 0 0 26%;
+  overflow: hidden;
+  position: relative;
+  border-radius: 13px;
+  background: linear-gradient(130deg, #df00ed 10%, #a50bd8);
+  border: 1px solid #ff86ff;
+  text-align: left;
+  padding: 7px 8px;
+}
+.sale-tiles > span > b {
+  display: block;
+  width: 76%;
+  font-size: 13px;
+  line-height: 1.02;
+  color: white;
+  position: relative;
+  z-index: 1;
+  font-weight: 800;
+  letter-spacing: -0.15px;
+  text-shadow: 0 1px 5px #76088f;
+}
+.md-glass .native-sale .sale-tiles img {
+  position: absolute;
+  width: 86%;
+  right: -7%;
+  height: 83%;
+  bottom: -26%;
+  border-radius: 60% 15% 0 0;
+  transform: rotate(-9deg);
+  box-shadow: 0 0 0 2px #f6c5fd55;
+}
+.festival-art .one-deal {
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 650;
+  gap: 4px;
+}
+.one-deal b {
+  color: #ff8036;
+  font-size: 13px;
+  font-weight: 900;
+}
+.restaurant-deal {
+  display: block;
+  width: 100%;
+  position: relative;
+  border-radius: 13px;
+  overflow: hidden;
+}
+.restaurant-deal strong {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, #0b0816ed 82%);
+  padding: 30px 6px 8px;
+  font-size: 14px;
+  font-weight: 900;
+  color: white;
+}
+.ticket-art {
+  height: 185px;
+  position: relative;
+  width: 100%;
+  background: radial-gradient(ellipse at 55% 62%, #9a5b2177, #231607 43%, #0b0908 80%);
+  color: white;
+}
+.ticket-art > strong {
+  display: inline-block;
+  letter-spacing: 1.5px;
+  font-size: 11px;
+  border: 1px solid #8b695354;
+  border-top: 0;
+  padding: 10px 19px 9px;
+  border-radius: 0 0 17px 17px;
+  background: #130f15;
+}
+.ticket-orbit {
+  position: absolute;
+  bottom: 27px;
+  left: 14%;
+  width: 72%;
+  height: 33px;
+  border-radius: 50%;
+  border: 2px solid #fac675;
+  box-shadow:
+    0 0 12px #ffd391a8,
+    inset 0 0 6px #ffd391a8;
+}
+.ticket-print {
+  position: absolute;
+  z-index: 1;
+  left: 23%;
+  top: 59px;
+  width: 54%;
+  padding: 10px 0 9px;
+  color: #3f210c;
+  background: linear-gradient(118deg, #a76a1b, #e9b050, #ffe8a0, #d68819);
+  border-radius: 9px;
+  box-shadow:
+    0 6px 24px #fdb9404f,
+    inset 0 0 0 3px #dda744,
+    inset 0 0 0 4px #fff0af;
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  transform: rotate(-3deg);
+}
+.ticket-print b {
+  display: block;
+  font-size: 23px;
+  line-height: 1.01;
+  margin-bottom: 5px;
+  letter-spacing: -0.8px;
+  font-weight: 920;
+}
+.md-glass .moods button img {
+  mask-image: linear-gradient(transparent 4%, black 41%);
+}

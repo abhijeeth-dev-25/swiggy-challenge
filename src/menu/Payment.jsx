@@ -7,7 +7,7 @@ export function Split({ bill, back, id, go, local, open, toggle, mode, setMode }
   const equal = mode === 'equal';
   const slide = id === 'dish' ? smooth(local, 0, 580) : equal ? 0 : 1;
   const amounts = bill.rows.map((p) => Math.round(p.equal * (1 - slide) + p.share * slide));
-  amounts[0] = bill.total - amounts[1] - amounts[2];
+  amounts[0] = bill.total - amounts.slice(1).reduce((sum, n) => sum + n, 0);
   return (
     <section className="md-page split">
       <Head title="Table 07" sub="Terracotta Social" back={back} aside={<TableMark size={29} />} />
@@ -37,7 +37,9 @@ export function Split({ bill, back, id, go, local, open, toggle, mode, setMode }
                     <b>{p.name}</b>
                     <small>{p.dish}</small>
                   </span>
-                  <strong className={i === 2 && !equal ? 'saved' : ''}>{money(amounts[i])}</strong>
+                  <strong className={p.key === 'meera' && !equal ? 'saved' : ''}>
+                    {money(amounts[i])}
+                  </strong>
                   <ChevronDown size={19} style={{ transform: 'rotate(' + 180 * f + 'deg)' }} />
                 </button>
                 {expanded && (
@@ -49,10 +51,10 @@ export function Split({ bill, back, id, go, local, open, toggle, mode, setMode }
                             Restaurant bill <b>{money(bill.subtotal)}</b>
                           </div>
                           <div>
-                            Booking offer <b>−₹60</b>
+                            Booking offer <b>−{money(bill.offer)}</b>
                           </div>
                           <div>
-                            Split among 3 <b>{money(p.equal)}</b>
+                            Split among {bill.rows.length} <b>{money(p.equal)}</b>
                           </div>
                         </>
                       ) : (
@@ -75,13 +77,19 @@ export function Split({ bill, back, id, go, local, open, toggle, mode, setMode }
             );
           })}
         </div>
+        {open < 0 && !equal && bill.me.equal > bill.me.share && (
+          <div className="split-saving" style={lift(slide, 10)}>
+            Meera pays <b>{money(bill.me.equal - bill.me.share)} less</b> by dish
+          </div>
+        )}
       </div>
       <Action
         hint="split"
         onClick={() => go('payment')}
         sub={
           <>
-            <TicketPercent size={17} /> ₹60 booking offer applied
+            <TicketPercent size={17} />{' '}
+            {bill.offer ? money(bill.offer) + ' booking offer applied' : 'Walk-in · No booking offer'}
           </>
         }
       >
@@ -92,7 +100,7 @@ export function Split({ bill, back, id, go, local, open, toggle, mode, setMode }
 }
 
 export function Payment({ bill, back, mode, local, next }) {
-  const remaining = amountFor(bill.rows[2], mode);
+  const remaining = amountFor(bill.me, mode);
   return (
     <section className="md-page payment">
       <Head title="Pay your share" back={back} />
@@ -104,13 +112,13 @@ export function Payment({ bill, back, mode, local, next }) {
         </div>
         <div className="md-settle">
           {bill.rows.map((p, i) => {
-            const paid = i < 2 && local >= 420 + i * 620;
+            const paid = p.key !== 'meera' && local >= 420 + (i * 1240) / bill.rows.length;
             return (
               <div key={p.key}>
                 <Face person={p} size={38} />
                 <b>{p.name}</b>
                 <span
-                  style={lift(paid ? ease(local, 420 + i * 620, 250) : 1, 6)}
+                  style={lift(paid ? ease(local, 420 + (i * 1240) / bill.rows.length, 250) : 1, 6)}
                   className={paid ? 'paid' : ''}
                 >
                   {paid ? (
@@ -118,7 +126,7 @@ export function Payment({ bill, back, mode, local, next }) {
                       <Tick />
                       Paid
                     </>
-                  ) : i === 2 ? (
+                  ) : p.key === 'meera' ? (
                     'You'
                   ) : (
                     'Pending'
@@ -138,7 +146,7 @@ export function Payment({ bill, back, mode, local, next }) {
             <LockKeyhole size={16} /> Simulated payment
           </>
         }
-        disabled={local < 1150}
+        disabled={local < 1350}
       >
         Pay {money(remaining)}
       </Action>
@@ -157,7 +165,10 @@ export function Receipt({ bill, mode, local, restart }) {
       </div>
       <div className="md-receipt" style={lift(ease(local, 220, 520), 28)}>
         <div className="receipt-code">
-          <ReceiptText size={19} /> MD-0701 <span>3 payments</span>
+          <ReceiptText size={19} /> MD-0701{' '}
+          <span>
+            {bill.rows.length} {bill.rows.length === 1 ? 'payment' : 'payments'}
+          </span>
         </div>
         {bill.rows.map((p, i) => (
           <div key={p.key} className="receipt-person" style={lift(ease(local, 500 + i * 120, 340), 8)}>

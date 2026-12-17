@@ -2,15 +2,17 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { scenes, ease, progress, smooth, bill as makeBill } from './journey.mjs';
 import { Status } from './elements.jsx';
 import Delivery from './Delivery.jsx';
-import { Intro, Explore, Booking, Scanner } from './Booking.jsx';
+import { Menu as AndroidMenu, Square, Triangle } from 'lucide-react';
+import { Explore, Venue } from './Discover.jsx';
+import { Booking, Scanner } from './Booking.jsx';
 import { Menu, Guide, Invite } from './Menu.jsx';
 import { Order, Budget, Kitchen } from './Order.jsx';
 import { Payment, Split, Receipt } from './Payment.jsx';
 
 function Screen(props) {
   switch (props.id) {
-    case 'intro':
-      return <Intro {...props} />;
+    case 'venue':
+      return <Venue {...props} />;
     case 'home':
     case 'dine':
       return <Explore {...props} />;
@@ -22,6 +24,8 @@ function Screen(props) {
     case 'menu':
       return <Menu {...props} />;
     case 'ask':
+    case 'taste':
+    case 'mild':
     case 'language':
     case 'answer':
       return <Guide {...props} />;
@@ -44,10 +48,10 @@ function Screen(props) {
       return <Receipt {...props} />;
   }
 }
-const samePage = new Set(['dine', 'language', 'answer', 'dish', 'details']);
-const lightStatus = ['scan', 'intro'];
+const samePage = new Set(['dine', 'taste', 'language', 'answer', 'mild', 'dish', 'details']);
+
 export const phoneWidth = 410,
-  phoneHeight = 826;
+  phoneHeight = 886;
 function Tap({ viewport, target, phase }) {
   const [pos, setPos] = useState(null);
   useLayoutEffect(() => {
@@ -83,6 +87,7 @@ export default function Phone({
   reduced,
   choices,
   choose,
+  freeze,
   bill,
 }) {
   const scene = scenes[index],
@@ -95,19 +100,21 @@ export default function Phone({
   const realTime = auto || playing;
   const lang = choices.lang || 'hi';
   const mode = choices.mode || 'dish';
-  const open = choices.open ?? (id === 'details' ? 2 : -1);
+  const open = choices.open ?? (id === 'details' ? bill.rows.length - 1 : -1);
   function view(j, t) {
     const page = scenes[j].id;
     const next = () => go(j + 1);
     const back = () =>
       go(
-        page === 'payment'
-          ? mode === 'equal'
-            ? 'equal'
-            : 'dish'
-          : page === 'equal' || page === 'dish' || page === 'details'
-            ? 'kitchen'
-            : j - 1,
+        page === 'scan' && choices.walkIn
+          ? 'dine'
+          : page === 'payment'
+            ? mode === 'equal'
+              ? 'equal'
+              : 'dish'
+            : page === 'equal' || page === 'dish' || page === 'details'
+              ? 'kitchen'
+              : j - 1,
       );
     if (choices.food !== undefined && page === 'home')
       return (
@@ -124,10 +131,22 @@ export default function Phone({
           back,
           go,
           local: t,
-          bill: ['budget', 'group', 'invite'].includes(page) ? makeBill() : bill,
+          choices,
+          choose,
+          freeze,
+          manual: !realTime,
+          reduced,
+          bill: ['budget', 'group', 'invite'].includes(page)
+            ? makeBill(false, choices.main, choices.guests, choices.walkIn ? 0 : choices.rate)
+            : bill,
           slot: choices.slot || '7:30 pm',
           setSlot: (slot) => go('reserve', { slot }),
-          lang: page === 'ask' ? 'en' : page === 'language' ? choices.fromLanguage || 'en' : lang,
+          lang:
+            page === 'language'
+              ? choices.fromLanguage || 'en'
+              : page === 'answer' || page === 'mild'
+                ? lang
+                : choices.lang || 'en',
           changeLanguage: (code) => go('answer', { lang: code }),
           keep: () => go('review', { swap: false }),
           swap: () => go('review', { swap: true }),
@@ -153,14 +172,19 @@ export default function Phone({
     );
     return () => anim.cancel();
   }, [id, choices.food]);
-  const light = lightStatus.includes(id);
+  const food = id === 'home' && choices.food === undefined;
   const slotPhase = progress(local, 550, 760);
   return (
     <div className="md-hardware" style={{ width: phoneWidth * scale, height: phoneHeight * scale }}>
       <div className="md-phone" style={{ transform: 'scale(' + scale + ')' }}>
         <i className="md-metal" />
         <div className="md-glass" ref={glass} aria-label="Simulated phone">
-          <Status light={light} time={index < 4 ? '6:42' : index < 14 ? '7:30' : '8:15'} />
+          <Status
+            light
+            time={
+              index < 4 ? '5:26' : scene.part < 4 ? (choices.slot || '7:30 pm').split(' ')[0] : '8:15'
+            }
+          />
           {transition < 1 && (
             <div
               className="md-screen under"
@@ -178,9 +202,10 @@ export default function Phone({
           {transition < 1 && <div className="md-underlay" style={{ opacity: 0.18 * transition }} />}
           <div
             key={id + (choices.food ?? '')}
-            className="md-screen current"
+            className={'md-screen current' + (bill.rows.length > 3 ? ' compact-order' : '')}
             ref={front}
             data-scene={id}
+            data-size={bill.rows.length}
             style={{
               transform:
                 transition === 1
@@ -191,12 +216,31 @@ export default function Phone({
             {view(index, !realTime || reduced ? scene.length : local)}
           </div>
           {!reduced && auto && tap > 0 && tap < 1 && scene.target && (
-            <Tap key={"tap-"+id} viewport={glass} target={scene.target} phase={tap} />
+            <Tap key={'tap-' + id} viewport={glass} target={scene.target} phase={tap} />
           )}
           {id === 'reserve' && auto && !reduced && slotPhase > 0 && slotPhase < 1 && (
             <Tap phase={slotPhase} viewport={glass} target="slot" />
           )}
-          <div className={'md-island' + (light ? ' light' : '')} />
+          <div className={'android ' + (food ? 'light' : id === 'dine' ? '' : 'black')}>
+            <button aria-label="Open table menu" onClick={() => go('menu')}>
+              <AndroidMenu size={15} />
+            </button>
+            <button aria-label="Home screen" onClick={() => go('home')}>
+              <Square size={14} />
+            </button>
+            <button
+              aria-label="Go back"
+              onClick={() => {
+                if (choices.food !== undefined)
+                  return choices.food > 0 ? go('food-menu', { food: choices.food - 1 }) : go('home');
+                const back = front.current.querySelector('[aria-label="Close"],[aria-label="Back"]');
+                if (back) back.click();
+                else go(Math.max(0, index - 1));
+              }}
+            >
+              <Triangle size={13} style={{ transform: 'rotate(-90deg)' }} />
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -23,11 +23,13 @@ import {
   duration,
   clock,
   ease,
-  languages,
   money,
 } from './journey.mjs';
 import './studio.css';
 import './mobile.css';
+import './native.css';
+import './chat.css';
+import './campaign.css';
 
 const params = new URLSearchParams(location.search);
 const recording = params.get('record') === '1';
@@ -35,41 +37,97 @@ const initial = clamp(Number(params.get('t')) || 0, 0, duration);
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function description(scene, choices, check) {
-  const { slot, lang, swap, mode, open } = choices;
+  const { slot, swap, mode, open } = choices;
   if (choices.food !== undefined) return foodCopy[choices.food];
-  if (scene.id === 'reserve' && slot)
-    return [scene.title, 'Asha books a table for three at ' + slot + '.'];
-  if (scene.id === 'answer' && lang) return ['Flavour in ' + languages[lang][1], scene.body];
-  if (scene.id === 'language' && choices.fromLanguage && choices.fromLanguage !== 'en')
-    return [scene.title, 'Meera can read the dish notes in five languages.'];
+  if (choices.history?.length && ['ask', 'taste', 'answer', 'mild'].includes(scene.id))
+    return [
+      'Ask MenuDot',
+      'Try a follow-up about spice, ingredients or price. Add your pick straight from the chat.',
+    ];
+  if (scene.id === 'menu' && choices.walkIn)
+    return ['At Table 07', 'Select a dish for details or ask MenuDot what fits your budget.'];
+  if (scene.id === 'reserve' && (slot || choices.guests || choices.date))
+    return [
+      'A table for ' + (choices.guests || 3),
+      'Asha chooses ' + (slot || '7:30 pm') + ' on ' + (17 + (choices.date || 0)) + ' December.',
+    ];
+  if (['dish', 'equal', 'details'].includes(scene.id) && open >= 0) {
+    const row = check.rows[open],
+      equal = scene.id === 'equal';
+    return [
+      row.name + '’s share is ' + money(equal ? row.equal : row.share),
+      equal
+        ? 'Everyone takes an equal share of the final bill.'
+        : money(row.price) +
+          ' for the main, ' +
+          money(row.drink) +
+          ' for lassi' +
+          (row.saving ? ' and ' + money(row.saving) + ' off.' : '.'),
+    ];
+  }
   if (scene.id === 'review' && swap)
     return [
       'The swap saves ₹50',
-      'Asha chooses the grain bowl. With the booking offer the total is ' + money(check.total) + '.',
+      'Asha chooses the grain bowl. The new total is ' + money(check.total) + '.',
     ];
-  if (['dish', 'equal', 'details'].includes(scene.id) && open >= 0) {
-    const p = check.rows[open],
-      isEqual = scene.id === 'equal';
-    return [
-      p.name + '’s share is ' + money(isEqual ? p.equal : p.share),
-      isEqual
-        ? 'The group divides the discounted bill equally.'
-        : money(p.price) + ' for the main, ₹30 for lassi and ₹20 off.',
-    ];
+  if (scene.id === 'language' && choices.fromLanguage)
+    return [scene.title, 'Switch languages and keep the conversation.'];
+  if (
+    (choices.main && choices.main !== 'dosa') ||
+    (choices.guests && choices.guests !== 3) ||
+    choices.walkIn ||
+    swap ||
+    (choices.rate && choices.rate !== 30)
+  ) {
+    const n = check.rows.length,
+      me = check.me;
+    const caption = {
+      invite: ['Your pick is in', me.dish + ' costs ' + money(me.price) + ' before drinks and offers.'],
+      group: [
+        'One table order',
+        n + (n === 1 ? ' main' : ' mains') + ' and lassi come to ' + money(check.subtotal) + '.',
+      ],
+      budget: [
+        'Check the budget',
+        'The average is ' + money(check.average) + ' before offers. Check every share before ordering.',
+      ],
+      review: [
+        'Your table order',
+        'The total is ' + money(check.total) + ' for ' + n + (n === 1 ? ' guest.' : ' guests.'),
+      ],
+      kitchen: ['One kitchen ticket', 'Follow the order from the kitchen to the table.'],
+      equal: [
+        'An equal split',
+        'Meera’s share comes to ' + money(me.equal) + ' when everyone splits equally.',
+      ],
+      dish: [
+        'Split by dish',
+        'Meera pays ' +
+          money(me.share) +
+          ' for her food and her share of the drink, including any offer.',
+      ],
+      details: [
+        'Every rupee explained',
+        money(me.price) +
+          ' for the main, ' +
+          money(me.drink) +
+          ' for lassi' +
+          (me.saving ? ' and ' + money(me.saving) + ' off.' : '.'),
+      ],
+      payment: [
+        'Pay your share',
+        'Meera has ' + money(mode === 'equal' ? me.equal : me.share) + ' left to pay.',
+      ],
+      receipt: [scene.title, 'The restaurant closes one bill for ' + money(check.total) + '.'],
+    };
+    if (caption[scene.id]) return caption[scene.id];
   }
   if (scene.id === 'details' && open === -1)
     return ['Choose a friend', 'Tap a name to see how the restaurant bill divides up.'];
-  if (scene.id === 'equal' && swap)
-    return ['An equal split', 'With the swap, each person pays about ₹192.'];
   if (scene.id === 'dish' && mode === 'dish')
     return ['Split by dish', 'Everyone pays for their own main and one third of the lassi.'];
   if (scene.id === 'payment' && mode === 'equal')
     return ['Pay an equal share', 'Meera has ' + money(check.rows[2].equal) + ' left to pay.'];
-  if (scene.id === 'receipt' && swap)
-    return [
-      scene.title,
-      'All three payments add up to ' + money(check.total) + '. The restaurant closes one bill.',
-    ];
   return [scene.title, scene.body];
 }
 
@@ -164,8 +222,22 @@ function Controls({ ms, index, playing, play, go, seek, restart, speed, setSpeed
 }
 export default function Demo() {
   const [ms, setMs] = useState(initial);
-  const [playing, setPlaying] = useState(params.get('autoplay') === '1' && !motion.matches);
-  const [manual, setManual] = useState(false);
+  const [playing, setPlaying] = useState(
+    params.get('app') !== '1' && params.get('autoplay') === '1' && !motion.matches,
+  );
+  const [manual, setManual] = useState(params.get('app') === '1' && !recording);
+  const [immersive, setImmersive] = useState(params.get('app') === '1' && !recording);
+  useLayoutEffect(() => {
+    if (!immersive) return;
+    const resize = () =>
+      document.documentElement.style.setProperty(
+        '--app-height',
+        (window.visualViewport?.height || innerHeight) + 'px',
+      );
+    resize();
+    window.visualViewport?.addEventListener('resize', resize);
+    return () => window.visualViewport?.removeEventListener('resize', resize);
+  }, [immersive]);
   const [choices, setChoices] = useState({});
   const [speed, setSpeed] = useState(1);
   const [reduced, setReduced] = useState(motion.matches);
@@ -175,9 +247,17 @@ export default function Demo() {
   const index = atTime(ms),
     scene = scenes[index],
     local = ms - offsets[index];
-  const check = useMemo(() => bill(choices.swap), [choices.swap]);
+  const check = useMemo(
+    () => bill(choices.swap, choices.main, choices.guests, choices.walkIn ? 0 : choices.rate),
+    [choices.swap, choices.main, choices.guests, choices.rate, choices.walkIn],
+  );
   const [title, body] = description(scene, choices, check);
   const choose = (props) => setChoices((old) => ({ ...old, ...props }));
+  function freeze() {
+    setPlaying(false);
+    setManual(true);
+    move(offsets[index]);
+  }
   function move(t) {
     now.current = clamp(t, 0, duration);
     setMs(now.current);
@@ -203,7 +283,11 @@ export default function Demo() {
     if (i < 0 || i >= scenes.length) return;
     const dest = scenes[i].id;
     const diff = { open: undefined, food: undefined, ...patch };
-    if (dest === 'language') diff.fromLanguage = scene.id === 'answer' ? choices.lang || 'hi' : 'en';
+    if (dest === 'language') {
+      diff.returnScene = scene.id;
+      diff.fromLanguage = choices.lang || (['answer', 'mild'].includes(scene.id) ? 'hi' : 'en');
+    }
+    if (dest === 'home' && scene.id !== 'home') setChoices({ liked: choices.liked });
     if (dest === 'equal') diff.mode = 'equal';
     if (dest === 'dish' || dest === 'details') diff.mode = 'dish';
     if (i < scenes.findIndex((s) => s.id === 'review')) diff.swap = false;
@@ -214,15 +298,17 @@ export default function Demo() {
     move(offsets[i]);
   }
   function restart() {
+    setImmersive(false);
     seek(0);
   }
   function play() {
+    setImmersive(false);
     if (ms >= duration) {
       restart();
       setPlaying(true);
       return;
     }
-    if (manual && !playing) choose({ food: undefined, open: undefined });
+    if (manual && !playing) setChoices({});
     // A step chosen by hand is already visible. Resume without replaying its entrance.
     if (manual && !playing)
       move(
@@ -316,11 +402,27 @@ export default function Demo() {
   };
   const mainEnd = index === scenes.length - 1 && !playing;
   return (
-    <main className={'md-studio' + (recording ? ' recording' : manual ? ' manual' : '')}>
+    <main
+      className={
+        'md-studio' +
+        (recording ? ' recording' : (manual ? ' manual' : '') + (immersive ? ' app-mode' : ''))
+      }
+    >
       <div className="md-top">
         <Brand />
         <div className="md-sim">
-          <i /> Simulated demo
+          <i /> {immersive ? 'Demo' : 'Simulated demo'}
+          {!recording && (
+            <button
+              className="try-app"
+              onClick={() => {
+                freeze();
+                setImmersive(!immersive);
+              }}
+            >
+              {immersive ? 'Back to demo' : 'Try app'}
+            </button>
+          )}
         </div>
       </div>
       <div className="md-stage">
@@ -352,9 +454,15 @@ export default function Demo() {
               </button>
               <button
                 className="md-next"
-                onClick={() => (index === scenes.length - 1 ? restart() : go(index + 1))}
+                onClick={() =>
+                  index === 0
+                    ? jump(chapters[2].index)
+                    : index === scenes.length - 1
+                      ? restart()
+                      : go(index + 1)
+                }
               >
-                {index === 0 ? 'Step through' : index === scenes.length - 1 ? 'Start over' : 'Next step'}
+                {index === 0 ? 'Try MenuDot' : index === scenes.length - 1 ? 'Start over' : 'Next step'}
                 <ChevronRight size={19} />
               </button>
             </div>
@@ -370,6 +478,7 @@ export default function Demo() {
               go,
               choices,
               choose,
+              freeze,
               bill: check,
               reduced: reduced && !recording,
               auto: !manual,

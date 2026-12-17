@@ -1,11 +1,15 @@
 import React from 'react';
-import { CupSoda, TicketPercent, UsersRound, ReceiptText, Check, ArrowRight } from 'lucide-react';
+import { CupSoda, TicketPercent, UsersRound, ReceiptText, ArrowRight } from 'lucide-react';
 import { Head, Mark, Photo, Face, Faces, Tick, Verify, Action, lift } from './elements.jsx';
 import { money, ease, smooth, progress, limit, lassi } from './journey.mjs';
-export function Order({ id, next, back, local, bill }) {
+export function Order({ id, next, back, local, bill, choices }) {
   const { rows, total } = bill;
   const preview = id === 'review';
-  const joins = preview ? [1, 1, 1] : [ease(local, 680, 440), ease(local, 1560, 440), 1];
+  const joins = rows.map((_, i) =>
+    preview || i === rows.length - 1
+      ? 1
+      : ease(local, 680 + (i * 1760) / Math.max(1, rows.length - 1), 440),
+  );
   const drink = preview ? 1 : ease(local, 2400, 420);
   const running = rows.reduce((sum, d, i) => sum + joins[i] * d.price, drink * lassi);
   // In the live cart the host appears first, then the other two diners join.
@@ -15,24 +19,24 @@ export function Order({ id, next, back, local, bill }) {
         title="Table 07"
         sub="Terracotta Social"
         back={back}
-        aside={
-          <Faces
-            people={[rows[2], rows[0], rows[1]]}
-            count={1 + Number(joins[0] > 0.1) + Number(joins[1] > 0.1)}
-          />
-        }
+        aside={<Faces people={[bill.me, ...bill.friends]} count={joins.filter((v) => v > 0.1).length} />}
       />
       <div className="md-pad">
         <h2>{preview ? 'Review order' : 'Table order'}</h2>
         <div className="md-orders">
-          {[2, 0, 1].map((i) => {
+          {[rows.length - 1, ...bill.friends.map((_, i) => i)].map((i) => {
             const p = rows[i];
             return (
               <div key={p.key} style={lift(joins[i])}>
                 <Photo name={p.photo} />
                 <span>
                   <b>{p.dish}</b>
-                  <small>{p.name}</small>
+                  <small>
+                    {p.name}
+                    {p.key === 'meera' && (choices.side ?? true) && p.photo === 'dosa'
+                      ? ' · Podi on the side'
+                      : ''}
+                  </small>
                 </span>
                 <strong>{money(p.price)}</strong>
               </div>
@@ -44,7 +48,7 @@ export function Order({ id, next, back, local, bill }) {
             </i>
             <span>
               <b>Sweet lassi</b>
-              <small>Shared by 3</small>
+              <small>{rows.length > 1 ? 'Shared by ' + rows.length : 'One glass'}</small>
             </span>
             <strong>₹90</strong>
           </div>
@@ -52,8 +56,8 @@ export function Order({ id, next, back, local, bill }) {
         {preview ? (
           <div className="md-offer-row" style={lift(ease(local, 150, 500))}>
             <TicketPercent size={21} />
-            <b>Booking offer</b>
-            <strong>−₹60</strong>
+            <b>{bill.offer ? 'Booking offer' : 'Walk-in table'}</b>
+            <strong>{bill.offer ? '−' + money(bill.offer) : 'No offer'}</strong>
           </div>
         ) : (
           <div className="md-cart-talk" style={lift(ease(local, 2750, 380))}>
@@ -63,7 +67,7 @@ export function Order({ id, next, back, local, bill }) {
           </div>
         )}
         <div className="md-total">
-          <b>{preview ? 'Total after offer' : 'Food total'}</b>
+          <b>{preview ? (bill.offer ? 'Total after offer' : 'Total') : 'Food total'}</b>
           <strong>{money(preview ? total : running)}</strong>
         </div>
       </div>
@@ -88,7 +92,7 @@ export function Budget({ bill, local, back, keep, swap }) {
       <div className="md-pad">
         <div className="md-prompt">Is ₹250 each enough?</div>
         <h2>
-          ₹{average} <span>on average</span>
+          {money(average)} <span>on average</span>
         </h2>
         <small>Including lassi, before offers</small>
         <div className="md-breakdown">
@@ -101,18 +105,21 @@ export function Budget({ bill, local, back, keep, swap }) {
             </div>
           ))}
         </div>
-        <div className="md-advice" style={lift(ease(local, 850, 450))}>
-          <h3>One way to save</h3>
-          <p>
-            Switch Asha’s biryani to a grain bowl and her share drops to <b>₹239</b>.
-          </p>
-          <button onClick={swap}>
-            Swap and save ₹50 <ArrowRight size={17} />
-          </button>
-        </div>
+        {bill.friends.length > 0 && (
+          <div className="md-advice" style={lift(ease(local, 850, 450))}>
+            <h3>One way to save</h3>
+            <p>
+              Switch Asha’s biryani to a grain bowl and her share drops to{' '}
+              <b>{money(209 + rows[0].drink)}</b>.
+            </p>
+            <button onClick={swap}>
+              Swap and save ₹50 <ArrowRight size={17} />
+            </button>
+          </div>
+        )}
       </div>
       <Action hint="keep" onClick={keep}>
-        Keep the biryani
+        {bill.friends.length ? 'Keep the biryani' : 'Review order'}
       </Action>
     </section>
   );
@@ -178,7 +185,9 @@ export function Kitchen({ local, next, bill }) {
           <strong>{money(bill.total)}</strong>
         </div>
         <div>
-          <UsersRound size={21} />3 friends <i />4 items
+          <UsersRound size={21} />
+          {bill.rows.length} {bill.rows.length === 1 ? 'diner' : 'diners'} <i />
+          {bill.rows.length + 1} items
         </div>
       </div>
       <Action hint="bill" onClick={next} disabled={active < 2}>

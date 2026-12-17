@@ -6,7 +6,7 @@ import friends from './images/friends.webp';
 import table from './images/table.webp';
 import { ease, progress } from './journey.mjs';
 
-export const images = { ...artBank, dosa, table, friends };
+export const images = { ...artBank, dosa, table, friends, banquet: artBank.dining };
 export const Photo = ({ name, alt = '', ...props }) => (
   <img {...props} src={images[name]} alt={alt} draggable="false" />
 );
@@ -196,12 +196,5 @@ export function Dietary({ veg = true }) {
       aria-label={veg ? 'Vegetarian' : 'Non-vegetarian'}
       className={'md-veg' + (veg ? '' : ' meat')}
     />
-  );
-}
-export function Choice({ active, label, onClick, hint }) {
-  return (
-    <button data-hit={hint} onClick={onClick} className={active ? 'on' : ''} aria-pressed={active}>
-      {label}
-    </button>
   );
 }

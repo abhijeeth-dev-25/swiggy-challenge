@@ -1,4 +1,14 @@
-# Review checklist
+# MenuDot walkthrough
+
+1. Open the standalone HTML and play from Food through Dineout, booking and the table scan. In portrait, try **Try app**, then **Back to demo**.
+2. Confirm the chat recommends a ₹129 dosa under ₹150. Ask about spice, translate to Hindi, request podi on the side, then check the note on the cart.
+3. Compare the ₹129 dosa and ₹209 bowl. Change the dish and check the resulting ₹80 difference. Walk-in tables have no booking discount.
+4. In the default example, check that ₹687 minus the ₹60 offer gives ₹627. By dish, Asha pays ₹269, Rohan ₹219 and Meera ₹139. The equal split is ₹209 each.
+5. Verify the bill expands one diner at a time. All three payments should bring the balance to ₹0. Reloading resets the example.
+
+## Original ten-screen baseline
+
+Open `?view=original` to check the earlier study.
 
 1. Open the HTML offline. Play the full cut and replay it, then try the two chapter controls.
 2. Food: check the add control, persistent cart, bill arithmetic (₹279 + ₹35 + ₹30 = ₹344), and checkout disclaimer.

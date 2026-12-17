@@ -1,20 +1,27 @@
 // The same clock drives the offline player and the MP4. Times are milliseconds.
-export const parts = ['Book', 'Scan', 'Choose', 'Order', 'Split'];
+export const parts = ['Book', 'Scan', 'Ask AI', 'Order', 'Split'];
 const steps = [
   [
-    'intro',
+    'home',
     0,
-    3900,
+    3650,
     'Three states, one table.',
-    'Asha, Rohan and Meera try local food in Hyderabad.',
-    'start',
+    'Asha, Rohan and Meera open Swiggy to plan dinner in Hyderabad.',
+    'dineout',
   ],
-  ['home', 0, 2800, 'Dinner with friends', 'Asha opens Dineout to find a table for three.', 'dineout'],
-  ['dine', 0, 3100, 'A place near campus', 'Terracotta Social offers ₹60 off a table booking.', 'book'],
+  ['dine', 0, 3100, 'Dinner on Dineout', 'Asha looks for a table near campus.', 'book'],
+  [
+    'venue',
+    0,
+    3300,
+    'A table at Terracotta',
+    'The friends pick Terracotta Social and check the booking offer.',
+    'reserve',
+  ],
   [
     'reserve',
     0,
-    3700,
+    3800,
     'A table for three',
     'Asha picks a 7:30 pm slot and confirms the booking.',
     'confirm',
@@ -22,35 +29,51 @@ const steps = [
   [
     'arrival',
     1,
-    3300,
+    3200,
     'At the restaurant',
     'The friends arrive and open the scanner in Dineout.',
     'scan',
   ],
-  ['scan', 1, 3800, 'Scan once at the table', 'The QR code connects the group to Table 07.', 'open'],
+  ['scan', 1, 3750, 'Scan the table QR', 'One scan opens the menu for Table 07.', 'open'],
   [
     'menu',
     1,
-    3500,
-    'A dish worth trying',
-    'Meera spots a podi dosa. She wants to know how spicy it is.',
+    3700,
+    'What should I order?',
+    'New to Hyderabad, Meera wants a veg dish under ₹150.',
     'ask',
   ],
   [
     'ask',
     2,
-    3400,
+    4550,
+    '₹21 under budget',
+    'MenuDot suggests a ₹129 dosa from the restaurant’s menu.',
+    'taste',
+  ],
+  [
+    'taste',
+    2,
+    4350,
     'What does podi taste like?',
-    'MenuDot explains the dish using the restaurant’s notes.',
+    'Meera checks the flavour, spice level and ingredients.',
     'language',
   ],
-  ['language', 2, 2500, 'Pick a language', 'Meera switches the explanation to Hindi.', 'hi'],
+  ['language', 2, 2500, 'Five languages', 'Meera switches to Hindi without starting over.', 'hi'],
   [
     'answer',
     2,
-    4800,
-    'Flavour in her language',
-    'The dosa is crisp and moderately spicy. Meera adds it for ₹129.',
+    4750,
+    'Flavour in her own language',
+    'In Hindi, Meera asks for the podi on the side.',
+    'mild',
+  ],
+  [
+    'mild',
+    2,
+    4000,
+    'From chat to kitchen',
+    'Meera adds the dosa with her kitchen note attached.',
     'add',
   ],
   [
@@ -166,26 +189,43 @@ export const lassi = 90,
 // Allocate integer rupees, including any final remainder, without losing a rupee.
 export const divide = (amount, count) =>
   Array.from({ length: count }, (_, i) => Math.floor(amount / count) + Number(i < amount % count));
-export function bill(swap = false) {
-  const choices = diners.map((person, i) =>
-    swap && i === 0 ? { ...person, dish: 'Garden grain bowl', photo: 'bowl', price: 209 } : person,
-  );
+export const dishes = Object.fromEntries(
+  diners.map(({ photo, price, dish }) => [photo, { photo, price, dish }]),
+);
+const others = [
+  diners[0],
+  diners[1],
+  { ...diners[1], key: 'dev', name: 'Dev' },
+  { ...diners[2], key: 'sana', name: 'Sana' },
+];
+export function bill(swap = false, main = 'dosa', guests = 3, rate = 30) {
+  const friends = others
+    .slice(0, guests - 1)
+    .map((p, i) => (i === 0 && swap ? { ...p, ...dishes.bowl } : p));
+  const choices = [...friends, { ...diners[2], ...dishes[main] }];
   const subtotal = choices.reduce((sum, d) => sum + d.price, lassi);
-  const total = subtotal - discount;
-  const equal = divide(total, choices.length);
-  const rows = choices.map((d, i) => {
-    const drink = divide(lassi, 3)[i],
-      saving = divide(discount, 3)[i];
-    return {
-      ...d,
-      drink,
-      saving,
-      before: d.price + drink,
-      share: d.price + drink - saving,
-      equal: equal[i],
-    };
-  });
-  return { rows, total, subtotal, average: subtotal / rows.length };
+  const offer = Math.min(discount, Math.round((subtotal * rate) / 100));
+  const total = subtotal - offer;
+  const equal = divide(total, choices.length),
+    drinks = divide(lassi, choices.length),
+    savings = divide(offer, choices.length);
+  const rows = choices.map((p, i) => ({
+    ...p,
+    drink: drinks[i],
+    saving: savings[i],
+    before: p.price + drinks[i],
+    share: p.price + drinks[i] - savings[i],
+    equal: equal[i],
+  }));
+  return {
+    rows,
+    total,
+    subtotal,
+    offer,
+    average: subtotal / rows.length,
+    me: rows.at(-1),
+    friends: rows.slice(0, -1),
+  };
 }
 export const languages = {
   en: [
