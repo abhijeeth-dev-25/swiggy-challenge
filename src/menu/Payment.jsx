@@ -1,4 +1,5 @@
 import React from 'react';
+import { CreditRow } from './DineCash.jsx';
 import { ChevronDown, TicketPercent, LockKeyhole, ReceiptText, RotateCcw } from 'lucide-react';
 import { Action, Head, Verify, Tick, Face, TableMark, lift } from './elements.jsx';
 import { money, ease, smooth } from './journey.mjs';
@@ -155,7 +156,7 @@ export function Payment({ bill, back, mode, local, next }) {
 }
 export const amountFor = (row, mode) => (mode === 'equal' ? row.equal : row.share);
 
-export function Receipt({ bill, mode, local, restart }) {
+export function Receipt({ bill, mode, local, restart, next }) {
   return (
     <section className="md-page receipt">
       <div className="md-paid">
@@ -186,6 +187,7 @@ export function Receipt({ bill, mode, local, restart }) {
           Balance due <b>₹0</b>
         </div>
       </div>
+      <CreditRow amount={amountFor(bill.me, mode)} onClick={next} local={local} />
       <Action
         onClick={restart}
         className="again"

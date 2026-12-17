@@ -152,7 +152,8 @@ scenes.forEach((scene, i) => {
         Math.min(1, x / 0.002),
     );
   if (['ask', 'taste', 'mild'].includes(scene.id)) chime(t + (scene.id === 'ask' ? 0.88 : 0.53), [74]);
-  if (scene.id === 'arrival') chime(t + 0.32, [72, 76]);
+  if (scene.id === 'wallet') chime(t + 0.38, [74, 81]);
+  if (scene.id === 'confirmed') chime(t + 0.32, [72, 76]);
   if (scene.id === 'scan') chime(t + 1.82, [76, 79]);
   if (scene.id === 'group')
     for (const [ix, d] of [0.7, 1.56, 2.4].entries()) chime(t + d, [64 + ix * 3]);

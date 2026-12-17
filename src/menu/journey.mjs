@@ -4,16 +4,16 @@ const steps = [
   [
     'home',
     0,
-    3650,
+    3250,
     'Three states, one table.',
     'Asha, Rohan and Meera open Swiggy to plan dinner in Hyderabad.',
     'dineout',
   ],
-  ['dine', 0, 3100, 'Dinner on Dineout', 'Asha looks for a table near campus.', 'book'],
+  ['dine', 0, 2800, 'Dinner on Dineout', 'Asha looks for a table near campus.', 'book'],
   [
     'venue',
     0,
-    3300,
+    3000,
     'A table at Terracotta',
     'The friends pick Terracotta Social and check the booking offer.',
     'reserve',
@@ -21,24 +21,18 @@ const steps = [
   [
     'reserve',
     0,
-    3800,
+    3400,
     'A table for three',
     'Asha picks a 7:30 pm slot and confirms the booking.',
     'confirm',
   ],
-  [
-    'arrival',
-    1,
-    3200,
-    'At the restaurant',
-    'The friends arrive and open the scanner in Dineout.',
-    'scan',
-  ],
-  ['scan', 1, 3750, 'Scan the table QR', 'One scan opens the menu for Table 07.', 'open'],
+  ['confirmed', 0, 2800, 'Table confirmed', 'Asha saves the booking and returns to Dineout.', 'done'],
+  ['atTable', 1, 3950, 'Later, at the restaurant', 'From Dineout home, Asha taps Scan table.', 'scan'],
+  ['scan', 1, 3300, 'Scan the table QR', 'One scan opens the menu for Table 07.', 'open'],
   [
     'menu',
     1,
-    3700,
+    3300,
     'What should I order?',
     'New to Hyderabad, Meera wants a veg dish under ₹150.',
     'ask',
@@ -46,7 +40,7 @@ const steps = [
   [
     'ask',
     2,
-    4550,
+    4150,
     '₹21 under budget',
     'MenuDot suggests a ₹129 dosa from the restaurant’s menu.',
     'taste',
@@ -54,7 +48,7 @@ const steps = [
   [
     'taste',
     2,
-    4350,
+    4050,
     'What does podi taste like?',
     'Meera checks the flavour, spice level and ingredients.',
     'language',
@@ -63,7 +57,7 @@ const steps = [
   [
     'answer',
     2,
-    4750,
+    4350,
     'Flavour in her own language',
     'In Hindi, Meera asks for the podi on the side.',
     'mild',
@@ -71,7 +65,7 @@ const steps = [
   [
     'mild',
     2,
-    4000,
+    3700,
     'From chat to kitchen',
     'Meera adds the dosa with her kitchen note attached.',
     'add',
@@ -84,20 +78,20 @@ const steps = [
     'Meera invites Asha and Rohan to the same menu.',
     'invite',
   ],
-  ['group', 3, 4800, 'Everyone picks a dish', 'Three mains and a shared lassi come to ₹687.', 'budget'],
+  ['group', 3, 4450, 'Everyone picks a dish', 'Three mains and a shared lassi come to ₹687.', 'budget'],
   [
     'budget',
     3,
-    5500,
+    5100,
     'Is ₹250 each enough?',
     'The average is ₹229, but Asha’s share is ₹289 before offers.',
     'keep',
   ],
-  ['review', 3, 4100, 'Review before ordering', 'Asha keeps her biryani. The group saves ₹60.', 'order'],
+  ['review', 3, 3650, 'Review before ordering', 'Asha keeps her biryani. The group saves ₹60.', 'order'],
   [
     'kitchen',
     3,
-    5100,
+    4750,
     'One ticket for the kitchen',
     'The friends follow a single ticket until their meal is served.',
     'bill',
@@ -121,7 +115,7 @@ const steps = [
   [
     'details',
     4,
-    4400,
+    3950,
     'Every rupee explained',
     'For Meera, that’s ₹129 for dosa, ₹30 for lassi and ₹20 off.',
     'split',
@@ -129,7 +123,7 @@ const steps = [
   [
     'payment',
     4,
-    4300,
+    3900,
     'Three payments, one bill',
     'Asha and Rohan have paid. Meera settles her remaining ₹139.',
     'pay',
@@ -137,10 +131,12 @@ const steps = [
   [
     'receipt',
     4,
-    4300,
+    3900,
     'A meal settled together',
     'All three shares add up to ₹627. The restaurant closes one bill.',
+    'rewards',
   ],
+  ['wallet', 4, 3700, 'DineCash for next time', 'Meera earns ₹27.80 on her ₹139 share in this demo.'],
 ];
 export const scenes = steps.map(([id, part, length, title, body, target]) => ({
   id,
@@ -178,6 +174,15 @@ export function clock(ms) {
   return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
 }
 export const money = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+// Example only. Reward is in paise and never enters the bill or the discount calculation.
+export const dineCashRate = 20;
+export const rewardFor = (paidRupees) => Math.round(paidRupees * dineCashRate);
+export const cashText = (paise) =>
+  '₹' +
+  (paise / 100).toLocaleString('en-IN', {
+    minimumFractionDigits: paise % 100 ? 2 : 0,
+    maximumFractionDigits: 2,
+  });
 export const diners = [
   { name: 'Asha', key: 'asha', dish: 'Chicken biryani', price: 259, photo: 'biryani' },
   { name: 'Rohan', key: 'rohan', dish: 'Garden grain bowl', price: 209, photo: 'bowl' },

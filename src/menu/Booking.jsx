@@ -5,11 +5,10 @@ import {
   CalendarDays,
   Clock3,
   UsersRound,
-  ScanLine,
   ArrowRight,
   BadgeIndianRupee,
 } from 'lucide-react';
-import { Action, Head, Photo, Tick, Verify, lift } from './elements.jsx';
+import { Head, Photo, Tick, Verify, lift } from './elements.jsx';
 import { ease, smooth } from './journey.mjs';
 
 const days = ['Today', 'Fri', 'Sat', 'Sun', 'Mon'];
@@ -26,7 +25,7 @@ const times = [
   '10:00',
   '10:30',
 ].map((t) => t + ' pm');
-export function Booking({ id, local, choices, go, next, back, slot, freeze, choose }) {
+export function Booking({ id, local, choices, go, back, slot, freeze, choose }) {
   const { date = 0, guests = 3, rate = 30 } = choices;
   const select = (diff) => {
     freeze();
@@ -46,7 +45,7 @@ export function Booking({ id, local, choices, go, next, back, slot, freeze, choo
           </div>
         </header>
         <div className="book-gold">
-          <BadgeIndianRupee size={19} /> Save up to ₹60 on your bill with Dineout
+          <BadgeIndianRupee size={19} /> Earn 20% DineCash on your bill payment
         </div>
         <div className="booking-rows native-scroll">
           <h3>Number of guest(s)</h3>
@@ -113,7 +112,7 @@ export function Booking({ id, local, choices, go, next, back, slot, freeze, choo
           <button
             className="native-primary"
             data-hit="confirm"
-            onClick={() => go('arrival', { slot: active, walkIn: false })}
+            onClick={() => go('confirmed', { slot: active, walkIn: false, booked: true })}
           >
             Proceed to book
           </button>
@@ -122,7 +121,7 @@ export function Booking({ id, local, choices, go, next, back, slot, freeze, choo
     );
   return (
     <section className="md-page confirmation">
-      <Head title="My bookings" back={back} />
+      <Head title="My bookings" back={() => go('atTable', { booked: true })} />
       <div className="md-book-yes">
         <Verify value={local / 940} />
         <h2>Table confirmed</h2>
@@ -150,9 +149,15 @@ export function Booking({ id, local, choices, go, next, back, slot, freeze, choo
           Booking ID <b>TS • 0712</b>
         </div>
       </div>
-      <Action hint="scan" onClick={next} icon={<ScanLine size={23} />} sub="At the restaurant?">
-        Scan table QR
-      </Action>
+      <div className="book-dock booking-done">
+        <button
+          className="native-primary"
+          data-hit="done"
+          onClick={() => go('atTable', { booked: true })}
+        >
+          Done
+        </button>
+      </div>
     </section>
   );
 }

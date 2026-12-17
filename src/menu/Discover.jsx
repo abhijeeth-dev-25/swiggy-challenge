@@ -6,7 +6,7 @@ import {
   Menu as List,
   Search,
   Mic,
-  ScanQrCode,
+  Info,
   Star,
   Heart,
   CookingPot,
@@ -29,8 +29,9 @@ import {
   ArrowRight,
   Utensils,
 } from 'lucide-react';
-import { Photo, Mark } from './elements.jsx';
-import { ease } from './journey.mjs';
+import { DineCashMark, QRMark, Wallet } from './DineCash.jsx';
+import { Photo } from './elements.jsx';
+import { ease, dineCashRate, cashText } from './journey.mjs';
 import { ServiceArt, Festival, GoldTicket } from './Campaign.jsx';
 import { food } from '../fixtures/staged.js';
 
@@ -43,10 +44,10 @@ const foodLinks = [
 ];
 const dineLinks = [
   ['Dineout', ConciergeBell],
-  ['Deal vouchers', TicketPercent],
+  ['Vouchers', TicketPercent],
+  ['Scan table', QRMark],
   ['Scenes', PartyPopper],
   ['My corner', Heart],
-  ['MenuDot', Mark],
 ];
 const filters = [
   ['All', LayoutGrid],
@@ -78,9 +79,9 @@ const intents = {
   Home: 'Hyderabad, Telangana',
   'Swiggy One': 'Explore dining offers with your table booking.',
   'My corner': 'Find your saved restaurant and table booking here.',
-  'Deal vouchers':
+  Vouchers:
     'DINETREAT is a sample promotion for eligible venues. Terracotta Social has its own booking offer.',
-  'Pay bill now': 'Scan your table QR to open the menu and split the bill after your meal.',
+  'Pay bill now': 'Open Dineout and tap Scan table to join the table before paying.',
 };
 export function Sheet({ title, close, children }) {
   return (
@@ -103,8 +104,9 @@ export function Sheet({ title, close, children }) {
     </div>
   );
 }
-export function Explore({ id, go, freeze, local, choices }) {
-  const dine = id === 'dine',
+export function Explore({ id, go, freeze, local, choices, choose, slot, manual, reduced }) {
+  const booked = id === 'atTable' || Boolean(choices.booked),
+    dine = id === 'dine' || id === 'atTable',
     [sheet, setSheet] = useState(''),
     [query, search] = useState(''),
     [veg, toggle] = useState(false),
@@ -115,13 +117,26 @@ export function Explore({ id, go, freeze, local, choices }) {
     freeze();
     setSheet(v);
   };
-  const scan = () => go('scan', { walkIn: true });
-  const venue = () => go('venue', { walkIn: false });
+  const scan = () => go('scan', { walkIn: !booked, booked });
+  const showCash = (viewCash) => {
+    freeze();
+    choose({ viewCash, booked });
+  };
+  const highlight =
+    booked && !manual && !reduced
+      ? Math.sin(Math.PI * Math.min(1, Math.max(0, (local - 800) / 1500)))
+      : 0;
+  const venue = () => go('venue', { walkIn: false, booked });
   const foodMenu = () => go('food-menu');
   const direct = (key) => {
     if (key === 'Food') return dine ? go('home') : foodMenu();
-    if (key === 'Dineout') return dine ? venue() : go('dine');
-    if (key === 'MenuDot') return scan();
+    if (key === 'Dineout')
+      return dine
+        ? document
+            .querySelector('.current .discovery-scroll')
+            ?.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' })
+        : go('dine');
+    if (key === 'Scan table') return scan();
     if (!dine && foodLinks.some(([name]) => key === name)) return foodMenu();
     open(key);
   };
@@ -139,6 +154,8 @@ export function Explore({ id, go, freeze, local, choices }) {
       ? ['Terracotta Social']
       : []
     : delivery.filter((v) => v.join(' ').toLowerCase().includes(query.toLowerCase())).map((v) => v[0]);
+  if (dine && choices.viewCash)
+    return <Wallet fromHome choices={choices} back={() => showCash(false)} freeze={freeze} />;
   return (
     <section className={'md-page discover ' + (dine ? 'night' : 'purple')}>
       <div className="discovery-scroll native-scroll">
@@ -195,9 +212,14 @@ export function Explore({ id, go, freeze, local, choices }) {
             )}
           </div>
           {dine ? (
-            <button className="scan-shortcut" aria-label="Scan table QR" onClick={scan}>
-              <ScanQrCode size={24} />
-              <b>Scan</b>
+            <button
+              className="cash-shortcut"
+              aria-label="Open DineCash"
+              data-hit="cash"
+              onClick={() => showCash(true)}
+            >
+              <DineCashMark size={25} />
+              <b>{choices.credit ? cashText(choices.credit.balance) : 'DineCash'}</b>
             </button>
           ) : (
             <button
@@ -230,6 +252,24 @@ export function Explore({ id, go, freeze, local, choices }) {
         </div>
         {dine ? (
           <div className="dine-body" style={{ opacity: 0.4 + 0.6 * ease(local, 0, 300) }}>
+            {booked && (
+              <button
+                className="upcoming"
+                aria-label="View confirmed booking"
+                onClick={() => go('confirmed', { booked: true })}
+              >
+                <Photo name="banquet" />
+                <span>
+                  <b>Terracotta Social</b>
+                  <small>
+                    {choices.date ? 17 + choices.date + ' Dec' : 'Today'} · {slot} ·{' '}
+                    {choices.guests || 3} {choices.guests === 1 ? 'guest' : 'guests'}
+                  </small>
+                </span>
+                <em>Confirmed</em>
+                <ChevronRight size={16} />
+              </button>
+            )}
             <div
               className="native-offers native-scroll"
               onScroll={(e) =>
@@ -250,24 +290,28 @@ export function Explore({ id, go, freeze, local, choices }) {
                 >
                   {i === 0 ? <GoldTicket /> : <Photo name={name} />}
                   <b>
-                    {
-                      [
-                        <>
-                          Save Big With
-                          <br /> Code ‘DINETREAT’
-                        </>,
-                        <>
-                          Terracotta Social
-                          <br /> Madhapur
-                        </>,
-                        <>
-                          Taste Hyderabad
-                          <br /> with friends
-                        </>,
-                      ][i]
-                    }
+                    {booked
+                      ? [
+                          'Save with code ‘DINETREAT’',
+                          'Terracotta Social · Madhapur',
+                          'Taste Hyderabad with friends',
+                        ][i]
+                      : [
+                          <>
+                            Save Big With
+                            <br /> Code ‘DINETREAT’
+                          </>,
+                          <>
+                            Terracotta Social
+                            <br /> Madhapur
+                          </>,
+                          <>
+                            Taste Hyderabad
+                            <br /> with friends
+                          </>,
+                        ][i]}
                   </b>
-                  <span>{i === 0 ? 'Book a Table' : 'View restaurant'}</span>
+                  {!booked && <span>{i === 0 ? 'Book a Table' : 'View restaurant'}</span>}
                 </button>
               ))}
             </div>
@@ -379,17 +423,33 @@ export function Explore({ id, go, freeze, local, choices }) {
         )}
       </div>
       <nav className="native-nav" aria-label="Explore">
-        {(dine ? dineLinks : foodLinks).map(([name, Icon], i) => (
-          <button
-            key={name}
-            aria-label={name + ' shortcut'}
-            onClick={() => direct(name)}
-            aria-current={!i ? 'page' : undefined}
-          >
-            <Icon size={21} />
-            {name}
-          </button>
-        ))}
+        {(dine ? dineLinks : foodLinks).map(([name, Icon], i) =>
+          name === 'Scan table' ? (
+            <button
+              key={name}
+              className="table-scan"
+              data-hit="scan"
+              aria-label="Scan table QR"
+              onClick={scan}
+              style={{ '--scan-glow': highlight }}
+            >
+              <span>
+                <Icon size={29} />
+              </span>
+              {name}
+            </button>
+          ) : (
+            <button
+              key={name}
+              aria-label={name + ' shortcut'}
+              onClick={() => direct(name)}
+              aria-current={!i ? 'page' : undefined}
+            >
+              <Icon size={21} />
+              {name}
+            </button>
+          ),
+        )}
       </nav>
       {sheet && (
         <Sheet title={sheet} close={() => setSheet('')}>
@@ -424,6 +484,13 @@ export function Venue({ back, next, local, choices, choose, go, freeze }) {
     set(key);
   };
   const gallery = ['banquet', 'cafe', 'dosa', 'biryani'];
+  const showCash = (viewCash) => {
+    freeze();
+    choose({ viewCash });
+  };
+  if (choices.viewCash)
+    return <Wallet fromHome choices={choices} back={() => showCash(false)} freeze={freeze} />;
+  const book = () => (choices.booked ? go('confirmed') : next());
   return (
     <section className="md-page native-venue">
       <div className="venue-hero">
@@ -483,7 +550,7 @@ export function Venue({ back, next, local, choices, choose, go, freeze }) {
           </button>
         </div>
       </div>
-      <button className="venue-offer" onClick={next}>
+      <button className="venue-offer" onClick={book}>
         <TicketPercent size={24} />
         <span>
           <b>JUST FOR YOU</b>
@@ -492,12 +559,12 @@ export function Venue({ back, next, local, choices, choose, go, freeze }) {
         <ChevronRight size={17} />
       </button>
       <div className="venue-dock">
-        <button onClick={() => go('scan', { walkIn: true })}>
-          <ScanQrCode size={21} /> At the table? Scan with MenuDot <ChevronRight size={15} />
+        <button className="venue-reward" onClick={() => showCash(true)}>
+          <DineCashMark size={23} /> Earn {dineCashRate}% DineCash on bill payment <Info size={16} />
         </button>
         <div>
-          <button onClick={next} data-hit="reserve">
-            Book a table
+          <button onClick={book} data-hit="reserve">
+            {choices.booked ? 'View booking' : 'Book a table'}
           </button>
           <button onClick={() => show('Pay bill now')}>Pay bill now</button>
         </div>
@@ -520,9 +587,9 @@ export function Venue({ back, next, local, choices, choose, go, freeze }) {
               <p>{intents[sheet] || 'Daily · 11:00 AM to 11:30 PM'}</p>
               <button
                 className="native-primary"
-                onClick={sheet === 'Pay bill now' ? () => go('scan', { walkIn: true }) : () => set('')}
+                onClick={sheet === 'Pay bill now' ? () => go('dine') : () => set('')}
               >
-                {sheet === 'Pay bill now' ? 'Scan table QR' : 'Done'}
+                {sheet === 'Pay bill now' ? 'Open Dineout' : 'Done'}
               </button>
             </>
           )}

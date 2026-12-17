@@ -1,10 +1,10 @@
 # MenuDot walkthrough
 
-1. Open the standalone HTML and play from Food through Dineout, booking and the table scan. In portrait, try **Try app**, then **Back to demo**.
+1. Open the standalone HTML and play from Food through Dineout, booking, scanning and DineCash. Check that the confirmation closes with **Done** and the booking is visible on Dineout home. Use **Scan table** in the bottom bar at the restaurant. In portrait, try **Try app**, then **Back to demo**.
 2. Confirm the chat recommends a ₹129 dosa under ₹150. Ask about spice, translate to Hindi, request podi on the side, then check the note on the cart.
 3. Compare the ₹129 dosa and ₹209 bowl. Change the dish and check the resulting ₹80 difference. Walk-in tables have no booking discount.
 4. In the default example, check that ₹687 minus the ₹60 offer gives ₹627. By dish, Asha pays ₹269, Rohan ₹219 and Meera ₹139. The equal split is ₹209 each.
-5. Verify the bill expands one diner at a time. All three payments should bring the balance to ₹0. Reloading resets the example.
+5. Verify the bill expands one diner at a time. All three payments should bring the bill balance to ₹0. Open DineCash and check that Meera earns ₹27.80 separately. Return to Dineout and confirm the reward appears beside search. Reloading resets the example.
 
 ## Original ten-screen baseline
 

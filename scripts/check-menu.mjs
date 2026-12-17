@@ -91,7 +91,7 @@ try {
       await fit(w + 'x' + h + ' ' + s.id);
     }
   }
-  console.log('Fit checked at 7 sizes across all 22 screens.');
+  console.log('Fit checked at 7 sizes across all 24 screens.');
   await page.setViewportSize({ width: 390, height: 844 });
   await seek(0);
   await panel('home');
@@ -102,12 +102,44 @@ try {
   assert.match(await get('.md-result'), /₹344/);
   await btn('Explore Dineout');
   await panel('dine');
+  await tap('cash');
+  assert.equal(await get('.cash-card strong'), '₹0');
+  await btn('How DineCash works');
+  assert.match(await get('.reward-rules'), /future visit/);
+  await btn('Done');
   await tap('book');
   await panel('venue');
+  assert.equal(await select('[data-hit="scan"]').count(), 0);
+  await btn(/Earn 20% DineCash/);
+  assert.equal(await get('.cash-card strong'), '₹0');
+  await btn(/^Back$/);
+  await btn('Pay bill now');
+  await btn('Open Dineout');
+  await panel('dine');
+  await tap('book');
   await tap('reserve');
   await btn('8:00 pm');
   await tap('confirm');
+  await panel('confirmed');
   assert.match(await get('.md-ticket-meta'), /8:00 pm/);
+  assert.equal(await select('[data-hit="scan"]').count(), 0);
+  assert.doesNotMatch(await current.innerText(), /Scan|QR/);
+  await tap('done');
+  await panel('atTable');
+  assert.match(await get('.upcoming'), /8:00 pm/);
+  await btn('View confirmed booking');
+  await btn(/^Back$/);
+  await panel('atTable');
+  await tap('cash');
+  await btn('Done');
+  await tap('food');
+  await tap('dineout');
+  await panel('atTable');
+  assert.match(await get('.upcoming'), /8:00 pm/);
+  await tap('scan');
+  await panel('scan');
+  await btn(/^Back$/);
+  await panel('atTable');
   await tap('scan');
   await tap('open');
   await tap('ask');
@@ -136,6 +168,13 @@ try {
   assert.match(await get('.md-due'), /192/);
   await tap('pay');
   assert.match(await get('.md-result'), /577/);
+  await tap('rewards');
+  assert.equal(await get('.cash-card strong'), '₹38.40');
+  await btn('Back to Dineout');
+  await panel('dine');
+  assert.equal(await select('.upcoming').count(), 0);
+  await tap('cash');
+  assert.equal(await get('.cash-card strong'), '₹38.40');
   await chapter('Ask AI');
   const ask = async (text) => {
     const input = select('.chat-dock input');
@@ -191,6 +230,12 @@ try {
   await panel('receipt');
   assert.match(await get('.md-result'), /627/);
   assert.match(await get('.md-balance'), /₹0/);
+  assert.match(await get('.credit-row'), /27.80/);
+  await tap('rewards');
+  await panel('wallet');
+  assert.equal(await get('.cash-card strong'), '₹27.80');
+  await btn(/^Back$/);
+  await panel('receipt');
   await btn('Replay demo');
   await page.waitForTimeout(340);
   const slider = page.getByRole('slider');
@@ -205,6 +250,9 @@ try {
   await chapter('Book');
   await page.getByRole('button', { name: 'Try app' }).click();
   await tap('dineout');
+  await btn('Scan table QR');
+  await btn(/^Back$/);
+  await panel('dine');
   await btn('Scan table QR');
   await tap('open');
   await tap('ask');
@@ -234,6 +282,20 @@ try {
     await page.waitForTimeout(120);
     for (const [i, s] of scenes.entries()) {
       await seek(offsets[i] + s.length - 910);
+      if (s.id === 'dine' || s.id === 'atTable') {
+        assert.ok(
+          await select('.table-scan').evaluate((el) => {
+            const label = el.getBoundingClientRect(),
+              glyph = el.querySelector('svg').getBoundingClientRect();
+            return (
+              label.bottom <= innerHeight + 1 &&
+              glyph.bottom < label.bottom - 5 &&
+              el.contains(document.elementFromPoint(glyph.x + 10, glyph.y + 10))
+            );
+          }),
+          'Scanner is visible and tappable at ' + width,
+        );
+      }
       const overflow = await current.evaluate((el) => {
         const panel = el.querySelector('.md-page');
         return panel ? panel.scrollWidth - panel.clientWidth : 0;

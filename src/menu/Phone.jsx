@@ -3,6 +3,7 @@ import { scenes, ease, progress, smooth, bill as makeBill } from './journey.mjs'
 import { Status } from './elements.jsx';
 import Delivery from './Delivery.jsx';
 import { Menu as AndroidMenu, Square, Triangle } from 'lucide-react';
+import { Wallet } from './DineCash.jsx';
 import { Explore, Venue } from './Discover.jsx';
 import { Booking, Scanner } from './Booking.jsx';
 import { Menu, Guide, Invite } from './Menu.jsx';
@@ -14,10 +15,11 @@ function Screen(props) {
     case 'venue':
       return <Venue {...props} />;
     case 'home':
+    case 'atTable':
     case 'dine':
       return <Explore {...props} />;
     case 'reserve':
-    case 'arrival':
+    case 'confirmed':
       return <Booking {...props} />;
     case 'scan':
       return <Scanner {...props} />;
@@ -44,6 +46,8 @@ function Screen(props) {
       return <Split {...props} />;
     case 'payment':
       return <Payment {...props} />;
+    case 'wallet':
+      return <Wallet {...props} />;
     case 'receipt':
       return <Receipt {...props} />;
   }
@@ -95,6 +99,7 @@ export default function Phone({
   const glass = useRef(null),
     front = useRef(null);
   const transition = !reduced && auto && index > 0 && !samePage.has(id) ? ease(local, 0, 420) : 1;
+  const returning = id === 'atTable';
   const modal = ['reserve', 'budget', 'payment', 'invite'].includes(id);
   const tap = progress(local, scene.length - 820, 780);
   const realTime = auto || playing;
@@ -106,8 +111,10 @@ export default function Phone({
     const next = () => go(j + 1);
     const back = () =>
       go(
-        page === 'scan' && choices.walkIn
-          ? 'dine'
+        page === 'scan'
+          ? choices.walkIn
+            ? 'dine'
+            : 'atTable'
           : page === 'payment'
             ? mode === 'equal'
               ? 'equal'
@@ -182,7 +189,11 @@ export default function Phone({
           <Status
             light
             time={
-              index < 4 ? '5:26' : scene.part < 4 ? (choices.slot || '7:30 pm').split(' ')[0] : '8:15'
+              scene.part === 0
+                ? '5:26'
+                : scene.part < 4
+                  ? (choices.slot || '7:30 pm').split(' ')[0]
+                  : '8:15'
             }
           />
           {transition < 1 && (
@@ -191,9 +202,11 @@ export default function Phone({
               inert
               aria-hidden="true"
               style={{
-                transform: modal
-                  ? 'scale(' + (1 - 0.045 * transition) + ')'
-                  : 'translateX(' + -17 * transition + '%)',
+                transform: returning
+                  ? 'translateX(' + transition * 100 + '%)'
+                  : modal
+                    ? 'scale(' + (1 - 0.045 * transition) + ')'
+                    : 'translateX(' + -17 * transition + '%)',
               }}
             >
               {view(index - 1, scenes[index - 1].length)}
@@ -210,7 +223,9 @@ export default function Phone({
               transform:
                 transition === 1
                   ? 'none'
-                  : (modal ? 'translateY(' : 'translateX(') + (1 - transition) * 100 + '%)',
+                  : returning
+                    ? 'translateX(' + -100 * (1 - transition) + '%)'
+                    : (modal ? 'translateY(' : 'translateX(') + (1 - transition) * 100 + '%)',
             }}
           >
             {view(index, !realTime || reduced ? scene.length : local)}
@@ -221,8 +236,10 @@ export default function Phone({
           {id === 'reserve' && auto && !reduced && slotPhase > 0 && slotPhase < 1 && (
             <Tap phase={slotPhase} viewport={glass} target="slot" />
           )}
-          <div className={'android ' + (food ? 'light' : id === 'dine' ? '' : 'black')}>
-            <button aria-label="Open table menu" onClick={() => go('menu')}>
+          <div
+            className={'android ' + (food ? 'light' : ['dine', 'atTable'].includes(id) ? '' : 'black')}
+          >
+            <button aria-label="Dineout home" onClick={() => go('dine')}>
               <AndroidMenu size={15} />
             </button>
             <button aria-label="Home screen" onClick={() => go('home')}>
@@ -235,6 +252,7 @@ export default function Phone({
                   return choices.food > 0 ? go('food-menu', { food: choices.food - 1 }) : go('home');
                 const back = front.current.querySelector('[aria-label="Close"],[aria-label="Back"]');
                 if (back) back.click();
+                else if (id === 'atTable' || id === 'dine') go('home');
                 else go(Math.max(0, index - 1));
               }}
             >

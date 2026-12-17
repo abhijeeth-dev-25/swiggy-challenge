@@ -10,10 +10,12 @@ import {
   divide,
   languages,
   clock,
+  rewardFor,
+  cashText,
 } from '../src/menu/journey.mjs';
 test('the walkthrough is seekable at every cut and chapter', () => {
-  assert.equal(scenes.length, 22);
-  assert.equal(new Set(scenes.map((s) => s.id)).size, 22);
+  assert.equal(scenes.length, 24);
+  assert.equal(new Set(scenes.map((s) => s.id)).size, 24);
   assert.equal(clock(61000), '1:01');
   assert.equal(atTime(-900), 0);
   assert.equal(atTime(duration), scenes.length - 1);
@@ -107,4 +109,27 @@ test('custom tables, swaps, offers and walk-ins all reconcile', () => {
             90,
           );
         }
+});
+
+test('the completed booking exits to home before opening the table scanner', () => {
+  const start = scenes.findIndex((s) => s.id === 'reserve');
+  assert.deepEqual(
+    scenes.slice(start, start + 4).map((s) => [s.id, s.target]),
+    [
+      ['reserve', 'confirm'],
+      ['confirmed', 'done'],
+      ['atTable', 'scan'],
+      ['scan', 'open'],
+    ],
+  );
+  assert.equal(scenes[chapters[1].index].id, 'atTable');
+  assert.ok(duration < 90000);
+});
+test('simulated DineCash comes from the payer share in paise and leaves the bill intact', () => {
+  const b = bill();
+  assert.equal(rewardFor(b.me.share), 2780);
+  assert.equal(cashText(rewardFor(b.me.share)), '₹27.80');
+  assert.equal(cashText(rewardFor(b.me.equal)), '₹41.80');
+  assert.equal(cashText(0), '₹0');
+  assert.equal(b.total, 627);
 });

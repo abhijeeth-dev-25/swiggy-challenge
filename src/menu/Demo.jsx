@@ -24,10 +24,13 @@ import {
   clock,
   ease,
   money,
+  cashText,
+  rewardFor,
 } from './journey.mjs';
 import './studio.css';
 import './mobile.css';
 import './native.css';
+import './rewards.css';
 import './chat.css';
 import './campaign.css';
 
@@ -38,6 +41,16 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function description(scene, choices, check) {
   const { slot, swap, mode, open } = choices;
+  if (scene.id === 'wallet') {
+    const paid = mode === 'equal' ? check.me.equal : check.me.share;
+    return [
+      scene.title,
+      'Meera earns ' + cashText(rewardFor(paid)) + ' on her ' + money(paid) + ' share in this demo.',
+    ];
+  }
+  if (choices.viewCash) return ['DineCash', 'See the reward offer and your DineCash balance.'];
+  if (choices.settled && scene.id === 'dine')
+    return ['Back on Dineout', 'Open DineCash beside search to see the reward from your meal.'];
   if (choices.food !== undefined) return foodCopy[choices.food];
   if (choices.history?.length && ['ask', 'taste', 'answer', 'mild'].includes(scene.id))
     return [
@@ -273,6 +286,12 @@ export default function Demo() {
     seek(offsets[idx], true);
   }
   function go(to, patch = {}) {
+    if (
+      to === 'dine' &&
+      (choices.booked || scene.id === 'confirmed' || scene.id === 'atTable') &&
+      !patch.settled
+    )
+      to = 'atTable';
     if (to === 'food-menu') {
       setPlaying(false);
       setManual(true);
@@ -282,12 +301,30 @@ export default function Demo() {
     const i = typeof to === 'number' ? to : scenes.findIndex((s) => s.id === to);
     if (i < 0 || i >= scenes.length) return;
     const dest = scenes[i].id;
-    const diff = { open: undefined, food: undefined, ...patch };
+    const diff = { open: undefined, food: undefined, viewCash: false, ...patch };
+    if (dest === 'confirmed' || dest === 'atTable') {
+      diff.settled = false;
+      diff.booked = true;
+      diff.walkIn = false;
+    }
+    if (dest === 'dine' && patch.settled) {
+      setChoices({ liked: choices.liked });
+      diff.booked = false;
+    }
     if (dest === 'language') {
       diff.returnScene = scene.id;
       diff.fromLanguage = choices.lang || (['answer', 'mild'].includes(scene.id) ? 'hi' : 'en');
     }
-    if (dest === 'home' && scene.id !== 'home') setChoices({ liked: choices.liked });
+    if (dest === 'home' && scene.id !== 'home') {
+      const { liked, booked, date, slot, guests, rate, credit } = choices;
+      setChoices({
+        liked,
+        credit,
+        ...(booked || scene.id === 'confirmed' || scene.id === 'atTable'
+          ? { booked: true, date, slot, guests, rate }
+          : {}),
+      });
+    }
     if (dest === 'equal') diff.mode = 'equal';
     if (dest === 'dish' || dest === 'details') diff.mode = 'dish';
     if (i < scenes.findIndex((s) => s.id === 'review')) diff.swap = false;
